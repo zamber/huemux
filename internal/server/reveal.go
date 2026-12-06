@@ -398,14 +398,17 @@ func (s *Server) startRoomWalk(groupedLightRID string, on bool) {
 }
 
 // walkRoom applies the room setting over all the room's lights in positional
-// order. ON walks forward applying brightness+color per light (only to
-// dimmable/colorable lights — the bridge rejects those fields otherwise);
-// OFF walks the same order in reverse. Steps are dispatched on a timer, not
-// waited on, so slow per-light PUTs don't stack onto the stagger.
-func (s *Server) walkRoom(ctx context.Context, key, room string, on bool, settings config.RevealSettings, geom []mux.Light, all []lightctl.Light) {
+// order and returns the dispatch order (light ids). ON walks forward applying
+// brightness+color per light (only to dimmable/colorable lights — the bridge
+// rejects those fields otherwise); OFF walks the same order in reverse. Steps
+// are dispatched on a timer, not waited on, so slow per-light PUTs don't stack
+// onto the stagger; the returned order is the dispatch order, which is the
+// walk's ordering guarantee (PUT arrival order at the bridge also depends on
+// per-light mesh latency).
+func (s *Server) walkRoom(ctx context.Context, key, room string, on bool, settings config.RevealSettings, geom []mux.Light, all []lightctl.Light) []string {
 	lights := s.lights()
 	if lights == nil {
-		return
+		return nil
 	}
 	capable := make(map[string]lightctl.Light, len(all))
 	for _, l := range all {
@@ -453,6 +456,7 @@ func (s *Server) walkRoom(ctx context.Context, key, room string, on bool, settin
 	s.broadcastWalk(room, on, "started")
 
 	var wg sync.WaitGroup
+	dispatched := make([]string, 0, len(ordered))
 	for i := 0; i < len(ordered); i += step {
 		if i > 0 {
 			sleep(stagger)
@@ -461,6 +465,9 @@ func (s *Server) walkRoom(ctx context.Context, key, room string, on bool, settin
 			break // superseded by a newer toggle
 		}
 		batch := ordered[i:min(i+step, len(ordered))]
+		for _, l := range batch {
+			dispatched = append(dispatched, l.ID)
+		}
 		for _, l := range batch {
 			cmd := lightctl.LightCommand{On: on, TransitionMS: settings.StaggerMS}
 			if on {
@@ -482,6 +489,7 @@ func (s *Server) walkRoom(ctx context.Context, key, room string, on bool, settin
 		}
 	}
 	wg.Wait()
+	return dispatched
 }
 
 // broadcastWalk pushes a reveal_walk frame so UIs can show walk progress

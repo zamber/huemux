@@ -71,18 +71,23 @@ func TestRevealWalkOnRoom(t *testing.T) {
 	if len(geom) != 3 {
 		t.Fatalf("salon geom lights = %d, want 3", len(geom))
 	}
-	s.walkRoom(ctx, "room:"+muxRoom, muxRoom, true, s.revealStore.Get(), geom, all)
+	dispatched := s.walkRoom(ctx, "room:"+muxRoom, muxRoom, true, s.revealStore.Get(), geom, all)
 
 	fb.mu.Lock()
 	defer fb.mu.Unlock()
-	// size order forward = big → small: big (1.0), play (0.45), candle (0.2)
+	// size order forward = big → small: big (1.0), play (0.45), candle (0.2).
+	// Assert dispatch order (the walk's ordering guarantee); PUT arrival order
+	// at the bridge additionally depends on per-light mesh latency.
 	wantOrder := []string{"l-big", "l-play", "l-candle"}
-	if len(fb.putOrder) != 3 {
-		t.Fatalf("putOrder = %v, want %v", fb.putOrder, wantOrder)
+	if len(dispatched) != 3 || dispatched[0] != wantOrder[0] || dispatched[1] != wantOrder[1] || dispatched[2] != wantOrder[2] {
+		t.Fatalf("dispatch order = %v, want %v", dispatched, wantOrder)
 	}
-	for i, rid := range wantOrder {
-		if fb.putOrder[i] != rid {
-			t.Fatalf("putOrder[%d] = %s, want %s (full: %v)", i, fb.putOrder[i], rid, fb.putOrder)
+	if len(fb.putOrder) != 3 {
+		t.Fatalf("putOrder = %v, want 3 PUTs", fb.putOrder)
+	}
+	for _, rid := range wantOrder {
+		if _, ok := fb.lastLightPUT[rid]; !ok {
+			t.Fatalf("no PUT for %s (full: %v)", rid, fb.putOrder)
 		}
 		body := fb.lastLightPUT[rid]
 		on, _ := body["on"].(map[string]any)["on"].(bool)
@@ -114,14 +119,14 @@ func TestRevealWalkOff(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.walkRoom(ctx, "room:"+muxRoom, muxRoom, false, s.revealStore.Get(), geom, all)
+	dispatched := s.walkRoom(ctx, "room:"+muxRoom, muxRoom, false, s.revealStore.Get(), geom, all)
 
 	fb.mu.Lock()
 	defer fb.mu.Unlock()
 	wantOrder := []string{"l-candle", "l-play", "l-big"} // off walks reverse of on
 	for i, rid := range wantOrder {
-		if fb.putOrder[i] != rid {
-			t.Fatalf("off putOrder[%d] = %s, want %s (full: %v)", i, fb.putOrder[i], rid, fb.putOrder)
+		if dispatched[i] != rid {
+			t.Fatalf("off dispatch[%d] = %s, want %s (full: %v)", i, dispatched[i], rid, dispatched)
 		}
 		on, _ := fb.lastLightPUT[rid]["on"].(map[string]any)["on"].(bool)
 		if on {
