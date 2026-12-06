@@ -300,13 +300,29 @@ func TestApplyAreaPositions(t *testing.T) {
 }
 
 func TestSizeRank(t *testing.T) {
-	cases := map[string]float64{
-		"candle": 0.2, "hue_play": 0.45, "lightstrip_plus": 0.45,
-		"pendant_round": 1.0, "flexible_lamp": 1.0, "": 1.0,
+	cases := []struct {
+		archetype, modelID string
+		want               float64
+	}{
+		{"candle", "", 0.2},
+		{"hue_play", "", 0.45},
+		{"lightstrip_plus", "", 0.45},
+		{"pendant_round", "", 1.0},
+		{"flexible_lamp", "", 1.0},
+		{"", "", 1.0},
+		// model id wins over a misleading archetype (candles default to
+		// flexible_lamp in the Hue app):
+		{"flexible_lamp", "LCE002", 0.2},
+		{"flexible_lamp", "LCF001", 0.2},
+		{"pendant_round", "LCT024", 0.45},
+		{"", "440400982841", 0.45},
+		{"", "LST002", 0.45},
+		{"hue_iris", "LLC010", 0.6},
+		{"pendant_round", "LCA012", 1.0},
 	}
-	for in, want := range cases {
-		if got := sizeRank(in); got != want {
-			t.Errorf("sizeRank(%q) = %v, want %v", in, got, want)
+	for _, c := range cases {
+		if got := sizeRank(c.archetype, c.modelID); got != c.want {
+			t.Errorf("sizeRank(%q, %q) = %v, want %v", c.archetype, c.modelID, got, c.want)
 		}
 	}
 }

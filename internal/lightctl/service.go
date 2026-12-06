@@ -30,6 +30,7 @@ type Light struct {
 	CTCapable  bool    `json:"ct_capable"`          // supports color temperature at all (color or white-ambiance)
 	Mirek      int     `json:"mirek,omitempty"`     // current white point; meaningful only while the light is in CT mode
 	Archetype  string  `json:"archetype,omitempty"` // the light's CLIP v2 archetype (ceiling_round, table_shade, ...), "" if absent
+	ModelID    string  `json:"model_id,omitempty"`  // owning device's product model_id (LCE002 candle, LCT024 play, ...), "" if unknown
 	Favorite   bool    `json:"favorite"`
 }
 
@@ -87,9 +88,10 @@ type Service struct {
 	client    *hue.Client
 	favorites *config.FavoritesStore
 
-	mu           sync.RWMutex
-	roomByDevice map[string]hue.Group // device rid -> owning room
-	groupByID    map[string]hue.Group // room/zone id -> group (for scene group-name lookup)
+	mu            sync.RWMutex
+	roomByDevice  map[string]hue.Group // device rid -> owning room
+	modelByDevice map[string]string    // device rid -> product model_id
+	groupByID     map[string]hue.Group // room/zone id -> group (for scene group-name lookup)
 }
 
 // New builds a Service for an already-paired bridge.
@@ -127,8 +129,18 @@ func (s *Service) refreshGroups(ctx context.Context) error {
 		byID[z.ID] = z
 	}
 
+	// Model ids come from the device resources; a failure here only costs the
+	// size-rank hint, not the room mapping, so it is best-effort.
+	models := make(map[string]string, 32)
+	if devices, err := s.client.ListDevices(ctx); err == nil {
+		for _, d := range devices {
+			models[d.ID] = d.ProductData.ModelID
+		}
+	}
+
 	s.mu.Lock()
 	s.roomByDevice = byDevice
+	s.modelByDevice = models
 	s.groupByID = byID
 	s.mu.Unlock()
 	return nil
@@ -156,6 +168,7 @@ func (s *Service) ListLights(ctx context.Context) ([]Light, error) {
 			RoomID: room.ID, RoomName: room.Metadata.Name,
 			On: l.On.On, Favorite: fav,
 			Archetype: l.Metadata.Archetype,
+			ModelID:   s.modelByDevice[l.Owner.RID],
 		}
 		if l.Dimming != nil {
 			lt.Dimmable = true

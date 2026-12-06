@@ -67,6 +67,12 @@ func (g Group) GroupedLightRID() string {
 type Device struct {
 	ID       string   `json:"id"`
 	Metadata Metadata `json:"metadata"`
+	// ProductData carries model_id (LCT024, LCE002, ...) — the reliable way
+	// to tell a candle from a pendant when metadata.archetype was never set
+	// in the Hue app (candles default to flexible_lamp).
+	ProductData struct {
+		ModelID string `json:"model_id"`
+	} `json:"product_data"`
 }
 
 // GroupedLight is CLIP v2's aggregate control resource for a room or zone:

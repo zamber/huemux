@@ -133,10 +133,20 @@ func muxVideoProvider(eng *engine.Engine) func() mux.VideoInput {
 	}
 }
 
-// sizeRank maps a CLIP archetype to a 0..1 "big lamp" rank so positional
-// effects can order big→small (or reverse) without any extra bridge data:
-// candles and Play bars are small, pendant/ceiling/floor lamps are big.
-func sizeRank(archetype string) float64 {
+// sizeRank maps a light to a 0..1 "big lamp" rank so positional effects can
+// order big→small (or reverse). Model id wins over archetype: the Hue app
+// leaves candles at the default flexible_lamp archetype, but LCE002 etc. are
+// unambiguous. Candles and Play bars/strips are small, decorative lamps
+// (iris/bloom/go) mid, pendant/ceiling/floor lamps big.
+func sizeRank(archetype, modelID string) float64 {
+	switch m := strings.ToUpper(modelID); {
+	case strings.HasPrefix(m, "LCE"), strings.HasPrefix(m, "LCF"):
+		return 0.2 // color/white-ambiance candle
+	case strings.HasPrefix(m, "LCT024"), m == "440400982841", strings.HasPrefix(m, "LST"), strings.HasPrefix(m, "LCL"):
+		return 0.45 // play bar / lightstrip / gradient lightstrip
+	case strings.HasPrefix(m, "LLC"):
+		return 0.6 // iris, bloom, go
+	}
 	switch a := strings.ToLower(archetype); {
 	case strings.Contains(a, "candle"):
 		return 0.2
@@ -173,7 +183,7 @@ func (s *Server) resolveMuxLights(ctx context.Context, lights *lightctl.Service)
 		if l.RoomName != muxRoom || !l.Colorable {
 			continue
 		}
-		out = append(out, mux.Light{ID: l.ID, Name: l.Name, Size: sizeRank(l.Archetype)})
+		out = append(out, mux.Light{ID: l.ID, Name: l.Name, Size: sizeRank(l.Archetype, l.ModelID)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	// Real geometry when an entertainment area is selected: channel positions
