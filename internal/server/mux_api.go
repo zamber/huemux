@@ -4,17 +4,21 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"math"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 
+	"github.com/zamber/huemux/internal/engine"
 	"github.com/zamber/huemux/internal/lightctl"
 	"github.com/zamber/huemux/internal/mux"
 	"github.com/zamber/huemux/internal/muxhue"
 	"github.com/zamber/huemux/internal/muxrun"
+	"github.com/zamber/huemux/internal/preset"
 )
 
 // muxRoom is the only room the multiplexer drives. The user asked for the
@@ -63,7 +67,11 @@ func (s *Server) attachMux(lights *lightctl.Service) {
 	}
 
 	sink := muxhue.New(lights, doc.Output.TransitionMS, 4)
-	rt := muxrun.New(inv, sink, muxrun.Providers{Audio: s.muxAudioProvider()})
+	providers := muxrun.Providers{Audio: s.muxAudioProvider()}
+	if eng := s.engine(); eng != nil {
+		providers.Video = muxVideoProvider(eng)
+	}
+	rt := muxrun.New(inv, sink, providers)
 	rt.SetProgram(prog)
 
 	s.muxMu.Lock()
@@ -98,6 +106,63 @@ func (s *Server) muxAudioProvider() func() mux.AudioInput {
 	}
 }
 
+// muxVideoProvider adapts the engine's live per-zone colors into the mux's
+// VideoInput, so `video` sources and `video_map` lanes work while a screen
+// sync (or music preset with an entertainment_area node) is producing frames.
+func muxVideoProvider(eng *engine.Engine) func() mux.VideoInput {
+	return func() mux.VideoInput {
+		snap := eng.Snapshot()
+		if !snap.Settings.VideoSync || snap.GridW == 0 {
+			return mux.VideoInput{}
+		}
+		colors := make(map[string]mux.Color, len(snap.Zones))
+		for _, z := range snap.Zones {
+			if z.LightRID == "" {
+				continue
+			}
+			c, err := mux.Hex(fmt.Sprintf("#%02x%02x%02x", z.R, z.G, z.B))
+			if err != nil {
+				continue
+			}
+			colors[z.LightRID] = c
+		}
+		if len(colors) == 0 {
+			return mux.VideoInput{}
+		}
+		return mux.VideoInput{Active: true, Colors: colors}
+	}
+}
+
+// sizeRank maps a CLIP archetype to a 0..1 "big lamp" rank so positional
+// effects can order big→small (or reverse) without any extra bridge data:
+// candles and Play bars are small, pendant/ceiling/floor lamps are big.
+func sizeRank(archetype string) float64 {
+	switch a := strings.ToLower(archetype); {
+	case strings.Contains(a, "candle"):
+		return 0.2
+	case strings.Contains(a, "play"), strings.Contains(a, "strip"):
+		return 0.45
+	default:
+		return 1.0
+	}
+}
+
+// applyAreaPositions stamps real entertainment-area channel positions onto
+// the inventory, normalized from Hue's -1..+1 to the mux's 0..1. Lights the
+// area does not cover keep HasPos=false and get the circle fallback.
+func applyAreaPositions(inv []mux.Light, positions map[string]preset.Pos3) {
+	for i := range inv {
+		p, ok := positions[inv[i].ID]
+		if !ok {
+			continue
+		}
+		inv[i].X = (p.X + 1) / 2
+		inv[i].Y = (p.Y + 1) / 2
+		inv[i].Z = (p.Z + 1) / 2
+		inv[i].HasPos = true
+	}
+}
+
 func (s *Server) resolveMuxLights(ctx context.Context, lights *lightctl.Service) ([]mux.Light, error) {
 	list, err := lights.ListLights(ctx)
 	if err != nil {
@@ -108,16 +173,22 @@ func (s *Server) resolveMuxLights(ctx context.Context, lights *lightctl.Service)
 		if l.RoomName != muxRoom || !l.Colorable {
 			continue
 		}
-		out = append(out, mux.Light{ID: l.ID, Name: l.Name})
+		out = append(out, mux.Light{ID: l.ID, Name: l.Name, Size: sizeRank(l.Archetype)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	// The preview needs two dimensions and no bridge round-trip for a room
-	// layout. A circle is stable and makes radial effects meaningful even
-	// before the entertainment-area positions are wired in.
+	// Real geometry when an entertainment area is selected: channel positions
+	// from the engine's current layout, normalized to 0..1.
+	if eng := s.engine(); eng != nil {
+		_, positions := eng.MusicLayout()
+		applyAreaPositions(out, positions)
+	}
+	// Fallback for lights without area positions (or no area selected): a
+	// circle is stable and makes radial effects meaningful, and keeps the
+	// preview two-dimensional without a bridge round-trip.
 	n := len(out)
 	for i := range out {
-		if n == 0 {
-			break
+		if out[i].HasPos || n == 0 {
+			continue
 		}
 		a := 2*math.Pi*float64(i)/float64(n) - math.Pi/2
 		out[i].X = 0.5 + 0.38*math.Cos(a)
@@ -197,7 +268,7 @@ func (s *Server) handleMuxPut(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.muxMu.Lock()
-	rt, inv, store := s.muxRT, append([]mux.Light(nil), s.muxInv...), s.muxStore
+	rt, inv, store, sink := s.muxRT, append([]mux.Light(nil), s.muxInv...), s.muxStore, s.muxSink
 	s.muxMu.Unlock()
 	if rt == nil || len(inv) == 0 {
 		http.Error(w, "bridge not paired yet", http.StatusServiceUnavailable)
@@ -209,6 +280,11 @@ func (s *Server) handleMuxPut(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rt.SetProgram(prog)
+	// transition_ms is a sink property, not a program property — apply it
+	// live so editing it in the UI takes effect on the next frame.
+	if sink != nil {
+		sink.SetTransitionMS(req.Doc.Output.TransitionMS)
+	}
 
 	docRaw, err := json.Marshal(req.Doc)
 	if err != nil {

@@ -6,7 +6,8 @@
     "lights": "Luzes",
     "sync": "Sync",
     "presets": "Presets",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "playground": "Playground"
   },
   "theme": {
     "titleSystem": "Tema: do sistema (clique para mudar)",
@@ -246,5 +247,36 @@
     "licencesFailed": "Não foi possível carregar as licenças: ",
     "gplNote": "HueMux é software livre sob a Licença Pública Geral GNU v3 ou posterior. Você pode usá-lo, estudá-lo, modificá-lo e compartilhá-lo; uma versão que você distribuir deve vir com seu código-fonte nos mesmos termos.",
     "trademark": "Não afiliado, endossado ou patrocinado pela Signify N.V. Philips e Hue são marcas comerciais da Signify Holding."
+  },
+  "playground": {
+    "room": "Room",
+    "title": "Positional reveal",
+    "hint": "Numbers show the order lights turn on. Change a setting and the map re-orders live.",
+    "enable": "Reveal lane enabled",
+    "axis": "Order by",
+    "axisSize": "Big → small lamps",
+    "axisX": "Left → right",
+    "axisY": "Bottom → top",
+    "axisZ": "Low → high",
+    "axisIndex": "Light order",
+    "axisRadial": "Outside → in",
+    "direction": "Direction",
+    "forward": "Forward",
+    "reverse": "Reverse",
+    "speed": "Speed (delay between lights)",
+    "width": "Width (how many lit at once)",
+    "trail": "Trail",
+    "hold": "Hold after sweep",
+    "color": "Color",
+    "brightness": "Brightness",
+    "apply": "Apply to mux",
+    "applied": "Reveal lane applied to the mux document",
+    "start": "Start",
+    "stop": "Stop",
+    "off": "All off",
+    "notPaired": "Bridge not paired yet",
+    "live": "Live to the Salon",
+    "previewOnly": "Preview only",
+    "noPositions": "no entertainment area selected — showing fallback layout; select an area on the Sync tab for real positions"
   }
 }

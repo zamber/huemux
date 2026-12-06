@@ -11,7 +11,7 @@ window.HueMuxShell = (() => {
   // than from a fixed pair — otherwise switchTab would target a null element
   // and the shell would land on a frame that was never created.
   const frames = {};
-  for (const tab of ['sync', 'lights', 'settings', 'presets', 'mux']) {
+  for (const tab of ['sync', 'lights', 'settings', 'presets', 'mux', 'playground']) {
     const el = document.getElementById('frame-' + tab);
     if (el) frames[tab] = el;
   }
@@ -21,8 +21,8 @@ window.HueMuxShell = (() => {
   // profile that disabled the Lights tab falls through to whatever remains.
   let active = frames.lights ? 'lights' : (frames.mux ? 'mux' : (frames.sync ? 'sync' : (frames.settings ? 'settings' : (frames.presets ? 'presets' : null))));
 
-  const NAV_KEY = { lights: 'nav.lights', sync: 'nav.sync', settings: 'nav.settings', presets: 'nav.presets', mux: 'nav.mux' };
-  const PATH = { lights: '/lights.html', sync: '/sync.html', settings: '/settings.html', presets: '/node-editor.html', mux: '/mux.html' };
+  const NAV_KEY = { lights: 'nav.lights', sync: 'nav.sync', settings: 'nav.settings', presets: 'nav.presets', mux: 'nav.mux', playground: 'nav.playground' };
+  const PATH = { lights: '/lights.html', sync: '/sync.html', settings: '/settings.html', presets: '/node-editor.html', mux: '/mux.html', playground: '/playground.html' };
 
   // Last tab the user had open. The shell switches tabs by toggling iframe
   // visibility (not navigating), so the address bar does not reliably
@@ -45,6 +45,7 @@ window.HueMuxShell = (() => {
 
   function titleFor(tab) {
     if (tab === 'mux') return 'HueMux — Mux';
+    if (tab === 'playground') return 'HueMux — ' + HueMuxI18n.t('nav.playground');
     return 'HueMux — ' + HueMuxI18n.t(NAV_KEY[tab] || NAV_KEY.sync);
   }
 
@@ -84,6 +85,7 @@ window.HueMuxShell = (() => {
     if (from.indexOf('lights') !== -1) return 'lights';
     if (from.indexOf('settings') !== -1) return 'settings';
     if (from.indexOf('presets') !== -1 || from.indexOf('node-editor') !== -1) return 'presets';
+    if (from.indexOf('playground') !== -1) return 'playground';
     if (from.indexOf('sync') !== -1) return 'sync';
     return null;
   }

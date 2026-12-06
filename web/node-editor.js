@@ -224,12 +224,19 @@
   }
 
   // ── Pinch zoom ──────────────────────────────────────────────────────────
+  // litegraph 0.4 keeps no pointer map on the canvas (the old code read
+  // canvas._pointer_ids, which never exists — dead code), so we track active
+  // touch pointers ourselves. The canvas is touch-action: pan-y (see
+  // node-editor.html): one-finger vertical drags scroll the page, two-finger
+  // gestures on the canvas are ours to interpret as pinch.
   var pinchDist = 0, pinchMid = [0, 0], pinchScale0 = 1;
+  var activeTouch = new Map(); // pointerId -> [clientX, clientY]
   function setupPinchZoom() {
     var cv = $('#graph-canvas');
     cv.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'touch') return;
-      var pts = getActivePointers(cv);
+      activeTouch.set(e.pointerId, [e.clientX, e.clientY]);
+      var pts = getActivePointers();
       if (pts.length === 2) {
         pinchDist = dist(pts[0], pts[1]);
         pinchMid = mid(pts[0], pts[1]);
@@ -239,7 +246,8 @@
     });
     cv.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'touch') return;
-      var pts = getActivePointers(cv);
+      activeTouch.set(e.pointerId, [e.clientX, e.clientY]);
+      var pts = getActivePointers();
       if (pts.length === 2 && pinchDist > 0) {
         var d = dist(pts[0], pts[1]);
         var s = pinchScale0 * d / pinchDist;
@@ -249,15 +257,17 @@
         e.preventDefault();
       }
     });
-    cv.addEventListener('pointerup', function () { pinchDist = 0; });
-    cv.addEventListener('pointercancel', function () { pinchDist = 0; });
-  }
-  function getActivePointers(el) {
-    var pts = [];
-    if (el._pointer_ids) {
-      el._pointer_ids.forEach(function (id) { pts.push(el._pointer_positions && el._pointer_positions[id]); });
+    function release(e) {
+      activeTouch.delete(e.pointerId);
+      if (activeTouch.size < 2) pinchDist = 0;
     }
-    return pts.filter(Boolean);
+    cv.addEventListener('pointerup', release);
+    cv.addEventListener('pointercancel', release);
+  }
+  function getActivePointers() {
+    var pts = [];
+    activeTouch.forEach(function (p) { pts.push(p); });
+    return pts;
   }
   function dist(a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return Math.sqrt(dx * dx + dy * dy); }
   function mid(a, b) { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }

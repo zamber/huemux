@@ -20,13 +20,19 @@ import (
 )
 
 // Light is one addressable light and its normalized room position (0..1).
-// Positions are only a preview/hint for spatial effects; index order is
-// always available as a fallback for strips.
+// Positions come from the entertainment area's channel positions when one is
+// selected (HasPos=true); otherwise the server assigns a synthetic circle and
+// HasPos stays false. Size is a 0..1 "big lamp" rank derived from the light's
+// archetype, so effects can order big→small without new bridge data. Index
+// order is always available as a fallback for strips.
 type Light struct {
-	ID   string  `json:"id"`
-	Name string  `json:"name"`
-	X    float64 `json:"x"`
-	Y    float64 `json:"y"`
+	ID     string  `json:"id"`
+	Name   string  `json:"name"`
+	X      float64 `json:"x"`
+	Y      float64 `json:"y"`
+	Z      float64 `json:"z"`
+	Size   float64 `json:"size"`
+	HasPos bool    `json:"has_position"`
 }
 
 // AudioInput is a rate-independent slice of the latest analysis frame. The

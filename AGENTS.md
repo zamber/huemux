@@ -54,6 +54,9 @@ sync pipeline: `internal/music` (audio-frame transport), `internal/preset`
 - `assets.go` — the `//go:embed web` that bakes the frontend into the binary.
 - `plans/` — designs for unstarted work; `docs/` — feature deep-dives
   (e.g. `MUSIC-REACTIVITY.md`).
+- `tickets/` — the HX-### work ledger (`INDEX.md`) + convention
+  (`README.md`); `scripts/ticket.py` creates/transitions tickets,
+  `scripts/fakebridge/` is a stdlib fake Hue bridge for e2e tests.
 
 ## Running it
 

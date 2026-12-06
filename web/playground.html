@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000" id="theme-color-meta">
+<link rel="icon" href="/favicon.svg?v=0.0.5-alpha.9" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico?v=0.0.5-alpha.9" type="image/x-icon">
+<title>HueMux — Playground</title>
+<script src="/shared/standalone-redirect.js"></script>
+<script>
+(function() {
+  var DARK = '#000000', LIGHT = '#f7f3ea';
+  var t = localStorage.getItem('theme');
+  var resolved;
+  var base = { light: 'light', dark: 'dark', 'simple-light': 'light', 'simple-dark': 'dark' }[t];
+  if (base) {
+    document.documentElement.setAttribute('data-theme', base);
+    resolved = base;
+  } else {
+    resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  if (localStorage.getItem('themeSimple') === '1' || (t && t.indexOf('simple-') === 0)) {
+    document.documentElement.setAttribute('data-simple', '');
+  }
+  var meta = document.getElementById('theme-color-meta');
+  if (meta) meta.setAttribute('content', resolved === 'light' ? LIGHT : DARK);
+})();
+</script>
+<link rel="stylesheet" href="/shared/theme.css">
+<link rel="stylesheet" href="/shared/header.css">
+<link rel="stylesheet" href="/shared/scrollbars.css">
+<link rel="stylesheet" href="/playground.css">
+</head>
+<body>
+<huemux-header active="playground"></huemux-header>
+
+<div id="app">
+  <section id="preview" aria-label="Room map">
+    <div class="preview-head">
+      <div>
+        <p class="eyebrow" data-i18n="playground.room">Room</p>
+        <h1 data-i18n="playground.title">Positional reveal</h1>
+      </div>
+      <button id="btn-run" class="btn primary" type="button" disabled data-i18n="playground.start">Start</button>
+    </div>
+
+    <svg id="room" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Room map with lights in reveal order"></svg>
+    <p id="room-hint" class="hint" data-i18n="playground.hint">Numbers show the order lights turn on. Drag a setting and the map re-orders live.</p>
+
+    <div class="preview-foot">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">Loading…</span>
+      <span id="save-state"></span>
+    </div>
+    <p id="error-line" class="error" hidden></p>
+  </section>
+
+  <div id="controls">
+    <label class="switch-row">
+      <input id="pg-enable" type="checkbox">
+      <span data-i18n="playground.enable">Reveal lane enabled</span>
+    </label>
+
+    <label class="ctl">
+      <span data-i18n="playground.axis">Order by</span>
+      <select id="pg-axis">
+        <option value="size" data-i18n="playground.axisSize">Big → small lamps</option>
+        <option value="x" data-i18n="playground.axisX">Left → right</option>
+        <option value="y" data-i18n="playground.axisY">Bottom → top</option>
+        <option value="z" data-i18n="playground.axisZ">Low → high</option>
+        <option value="index" data-i18n="playground.axisIndex">Light order</option>
+        <option value="radial" data-i18n="playground.axisRadial">Outside → in</option>
+      </select>
+    </label>
+
+    <label class="ctl">
+      <span data-i18n="playground.direction">Direction</span>
+      <select id="pg-direction">
+        <option value="forward" data-i18n="playground.forward">Forward</option>
+        <option value="reverse" data-i18n="playground.reverse">Reverse</option>
+      </select>
+    </label>
+
+    <label class="ctl slider">
+      <span data-i18n="playground.speed">Speed (delay between lights)</span>
+      <input id="pg-speed" type="range" min="2" max="200" step="1" value="25">
+      <output id="pg-speed-out"></output>
+    </label>
+
+    <label class="ctl slider">
+      <span data-i18n="playground.width">Width (how many lit at once)</span>
+      <input id="pg-width" type="range" min="2" max="100" step="1" value="25">
+      <output id="pg-width-out"></output>
+    </label>
+
+    <label class="ctl slider">
+      <span data-i18n="playground.trail">Trail</span>
+      <input id="pg-trail" type="range" min="0" max="100" step="1" value="15">
+      <output id="pg-trail-out"></output>
+    </label>
+
+    <label class="ctl slider">
+      <span data-i18n="playground.hold">Hold after sweep</span>
+      <input id="pg-hold" type="range" min="0" max="100" step="1" value="0">
+      <output id="pg-hold-out"></output>
+    </label>
+
+    <label class="ctl">
+      <span data-i18n="playground.color">Color</span>
+      <input id="pg-color" type="color" value="#FFB35C">
+    </label>
+
+    <label class="ctl slider">
+      <span data-i18n="playground.brightness">Brightness</span>
+      <input id="pg-brightness" type="range" min="0" max="100" step="1" value="90">
+      <output id="pg-brightness-out"></output>
+    </label>
+
+    <div id="bottom-actions">
+      <button id="btn-apply" class="btn primary" type="button" data-i18n="playground.apply">Apply to mux</button>
+      <button id="btn-off" class="btn danger" type="button" data-i18n="playground.off">All off</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="/shared/theme.js"></script>
+<script src="/shared/scrollbars.js"></script>
+<script src="/shared/slider-touch.js"></script>
+<script src="/shared/i18n.js"></script>
+<script src="/shared/features.js"></script>
+<script src="/shared/header.js"></script>
+<script src="/shared/auth.js"></script>
+<script>HueMuxI18n.init(); HueMuxFeatures.load();</script>
+<script src="/playground.js"></script>
+</body>
+</html>

@@ -140,6 +140,8 @@ class HueMuxHeader extends HTMLElement {
     if (f.mux) {
       html += '<a href="/mux.html" data-tab="mux"' +
         (active === 'mux' ? ' class="active"' : '') + '>Mux</a>';
+      html += '<a href="/playground.html" data-tab="playground" data-i18n="nav.playground"' +
+        (active === 'playground' ? ' class="active"' : '') + '>Playground</a>';
     }
     // Every tab that exists gets a link, including when there is only one.
     //

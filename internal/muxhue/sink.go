@@ -53,6 +53,26 @@ func (s *Sink) Reset() {
 	s.mu.Unlock()
 }
 
+// SetTransitionMS changes the per-frame transition time live, so editing
+// output.transition_ms in a document takes effect on the next frame instead
+// of requiring a restart (the sink used to be built once with the loaded
+// document's value).
+func (s *Sink) SetTransitionMS(ms int) {
+	if ms < 0 {
+		ms = 0
+	}
+	s.mu.Lock()
+	s.transitionMS = ms
+	s.mu.Unlock()
+}
+
+// TransitionMS reports the current per-frame transition time.
+func (s *Sink) TransitionMS() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.transitionMS
+}
+
 // Apply sends one frame. Lights with an unchanged quantized state are
 // skipped. It returns the first error but still attempts every other light:
 // one unreachable lamp should not blank the room.

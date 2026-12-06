@@ -1,0 +1,155 @@
+/* Playground — positional reveal lab. Same visual language as mux.css. */
+
+#app {
+  display: grid;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 14px 40px;
+}
+
+@media (min-width: 760px) {
+  #app { grid-template-columns: 1.2fr 1fr; align-items: start; }
+}
+
+#preview {
+  background: var(--card, #1b1b1f);
+  border: 1px solid var(--line, #2c2c33);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  opacity: .6;
+}
+
+h1 { margin: 2px 0 0; font-size: 20px; }
+
+#room {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-top: 10px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--room-glow, rgba(255,255,255,.04)), transparent 70%);
+  border: 1px solid var(--line, #2c2c33);
+  border-radius: 10px;
+  touch-action: pan-x pan-y;
+}
+
+#room .lamp { stroke: rgba(0,0,0,.35); stroke-width: .4; }
+#room .lamp-z { fill: none; stroke: rgba(127,127,127,.5); stroke-width: .3; stroke-dasharray: 1.2 1.2; }
+#room .rank {
+  font-size: 4.2px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #111;
+  pointer-events: none;
+}
+#room .zlabel {
+  font-size: 2.6px;
+  text-anchor: middle;
+  fill: rgba(127,127,127,.9);
+  pointer-events: none;
+}
+
+.hint { font-size: 12px; opacity: .65; margin: 8px 2px 0; }
+
+.preview-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #888; flex: none; }
+.dot.on { background: #4ade80; }
+.dot.err { background: #f87171; }
+
+.error { color: #f87171; font-size: 13px; }
+
+#controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--card, #1b1b1f);
+  border: 1px solid var(--line, #2c2c33);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.ctl { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ctl.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.ctl.slider span { grid-column: 1 / -1; }
+.ctl.slider input { grid-column: 1; }
+.ctl.slider output { grid-column: 2; font-variant-numeric: tabular-nums; opacity: .75; font-size: 12px; }
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #2c2c33);
+  border-radius: 10px;
+}
+.switch-row input { width: 18px; height: 18px; accent-color: #ffb35c; }
+
+select, input[type="color"] {
+  background: var(--bg, #101014);
+  color: inherit;
+  border: 1px solid var(--line, #2c2c33);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 14px;
+  min-height: 40px;
+}
+input[type="color"] { padding: 4px; height: 40px; width: 100%; }
+input[type="range"] { width: 100%; accent-color: #ffb35c; min-height: 32px; }
+
+#bottom-actions { display: flex; gap: 10px; margin-top: 4px; }
+
+.btn {
+  border: 1px solid var(--line, #2c2c33);
+  background: transparent;
+  color: inherit;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.btn.primary { background: #ffb35c; border-color: #ffb35c; color: #1a1206; font-weight: 600; }
+.btn.danger { border-color: #f87171; color: #f87171; }
+.btn:disabled { opacity: .45; cursor: default; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  background: #000;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+  max-width: 90vw;
+  z-index: 50;
+}
+#toast.show { opacity: .95; }
+#toast.err { background: #7f1d1d; }

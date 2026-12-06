@@ -1365,6 +1365,11 @@ func (s *Server) handleControlMessage(conn *Conn, payload []byte) {
 				log.Printf("huemux: re-activate music preset after area switch: %v", err)
 			}
 		}
+		// The mux inventory carries the area's real channel positions; a
+		// newly selected area changes them, so rebuild the mux runtime.
+		if lights := s.lights(); lights != nil {
+			go s.attachMux(lights)
+		}
 	case "stop":
 		eng.Stop(ctx)
 		s.stopStreamAndNotifySource(conn)

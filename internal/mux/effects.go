@@ -152,6 +152,39 @@ func init() {
 
 	RegisterEffect(EffectSpec{
 		Meta: NodeMeta{
+			Type: "reveal", Label: "Reveal",
+			Description: "A sweep that turns lights on one after another in positional order — big lamps to small ones or the reverse — instead of flashing the whole room.",
+			Params: []ParamSpec{
+				{Name: "color", Label: "Color", Type: "color", Default: "#FFB35C"},
+				{Name: "axis", Label: "Order by", Type: "enum", Default: "size", Choices: []Choice{
+					{Value: "size", Label: "Big → small lamps"}, {Value: "x", Label: "Left → right"},
+					{Value: "y", Label: "Bottom → top"}, {Value: "z", Label: "Low → high"},
+					{Value: "index", Label: "Light order"}, {Value: "radial", Label: "Outside → in"},
+				}},
+				{Name: "direction", Label: "Direction", Type: "enum", Default: "forward", Choices: []Choice{
+					{Value: "forward", Label: "Forward"}, {Value: "reverse", Label: "Reverse"},
+				}},
+				{Name: "speed", Label: "Speed", Type: "number", Default: 0.25, Min: 0.02, Max: 2, Step: 0.01, Help: "Sweeps per second. Lower = longer delay between lights."},
+				{Name: "width", Label: "Width", Type: "number", Default: 0.25, Min: 0.02, Max: 1, Step: 0.01, Help: "How much of the sweep is lit at once. Small = strict one-by-one stagger."},
+				{Name: "trail", Label: "Trail", Type: "number", Default: 0.15, Min: 0, Max: 1, Step: 0.01, Help: "Glow left behind the sweep head."},
+				{Name: "hold", Label: "Hold", Type: "number", Default: 0.0, Min: 0, Max: 1, Step: 0.01, Help: "Level a light keeps after the sweep passed, until the cycle restarts."},
+				{Name: "source", Label: "Phase from", Type: "text", Default: ""},
+				{Name: "brightness", Label: "Brightness", Type: "number", Default: 0.9, Min: 0, Max: 1, Step: 0.01},
+			},
+		},
+		New: func(p map[string]any) (Effect, error) {
+			return &revealEffect{
+				color: pcolor(p, "color", "#FFB35C"), axis: pstr(p, "axis", "size"),
+				direction: pstr(p, "direction", "forward"), speed: pnum(p, "speed", 0.25),
+				width: pnum(p, "width", 0.25), trail: pnum(p, "trail", 0.15),
+				hold: pnum(p, "hold", 0), source: pstr(p, "source", ""),
+				brightness: pnum(p, "brightness", 0.9),
+			}, nil
+		},
+	})
+
+	RegisterEffect(EffectSpec{
+		Meta: NodeMeta{
 			Type: "video_map", Label: "Video map",
 			Description: "Passes the video area's per-light colors through. Emits nothing while no capture is running.",
 			Params: []ParamSpec{
@@ -348,6 +381,67 @@ func (e *sparkleEffect) Render(in RenderInput) map[string]Color {
 	return out
 }
 
+// --- reveal ----------------------------------------------------------
+
+type revealEffect struct {
+	color      Color
+	axis       string
+	direction  string
+	speed      float64
+	width      float64
+	trail      float64
+	hold       float64
+	source     string
+	brightness float64
+}
+
+func (e *revealEffect) Type() string { return "reveal" }
+
+// Render sweeps a lit window of `width` along the chosen axis. Each light's
+// turn-on moment is its axis position t: the head reaches it at
+// h == t, so lights come on in axis order with a delay of Δt/speed between
+// neighbours — the "lights up in sequence" effect. `hold` keeps passed lights
+// at a steady level until the cycle wraps.
+func (e *revealEffect) Render(in RenderInput) map[string]Color {
+	head := frac(float64(in.Now.UnixNano())/1e9*e.speed + in.Source.Value(e.source))
+	if e.direction == "reverse" {
+		head = 1 - head
+	}
+	width := clamp01(e.width)
+	trail := clamp01(e.trail)
+	hold := clamp01(e.hold)
+	out := make(map[string]Color, len(in.Lights))
+	n := len(in.Lights)
+	for i, l := range in.Lights {
+		t := axisValue(e.axis, l, i, n)
+		d := math.Abs(head - t)
+		if d > 0.5 {
+			d = 1 - d
+		}
+		intensity := 0.0
+		switch {
+		case d <= width/2:
+			intensity = 1
+		case trail > 0 && d <= width/2+trail:
+			intensity = smoothstep(1 - (d-width/2)/trail)
+		}
+		// Once the head has passed a light (in sweep direction), hold keeps it
+		// lit at `hold` until the cycle restarts.
+		passed := head >= t
+		if e.direction == "reverse" {
+			passed = head <= t
+		}
+		if passed && hold > intensity {
+			intensity = hold
+		}
+		if intensity <= 0.01 {
+			continue
+		}
+		out[l.ID] = e.color.Scale(clamp01(intensity * e.brightness))
+	}
+	return out
+}
+
 // --- video map -------------------------------------------------------
 
 type videoMapEffect struct {
@@ -392,6 +486,10 @@ func axisValue(axis string, l Light, i, n int) float64 {
 		return clamp01(l.X)
 	case "y":
 		return clamp01(l.Y)
+	case "z":
+		return clamp01(l.Z)
+	case "size":
+		return clamp01(l.Size)
 	case "radial":
 		dx, dy := l.X-0.5, l.Y-0.5
 		return clamp01(math.Hypot(dx, dy) * 2)

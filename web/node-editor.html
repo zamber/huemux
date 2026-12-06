@@ -94,7 +94,12 @@
   }
 
   #canvas-wrap { flex: 1; position: relative; }
-  #graph-canvas { width: 100%; height: 100%; touch-action: none; }
+  /* pan-y (not none): one-finger vertical drags scroll the page, which is
+     what a phone user expects on a tall editor; horizontal drags and node
+     moves still reach litegraph, and two-finger pinch is handled by our own
+     pointer tracking in node-editor.js (litegraph 0.4 has no pointer map of
+     its own — reading canvas._pointer_ids was dead code). */
+  #graph-canvas { width: 100%; height: 100%; touch-action: pan-y; }
 
   /* Inspector — fixed sidebar at ≥1024px, drawer below */
   #inspector {

@@ -15,6 +15,8 @@ page.
 | [02 — Standalone Android app](02-android-standalone.md) | proposed | Ship the Go core on the phone via `gomobile bind` with a WebView front end — the same trick `huemux-desktop` plays with Electron. Lights control first, `MediaProjection` screen sync as a later milestone. |
 | [03 — Execution phases](03-execution-phases.md) | **phase 1 done** | The sequenced work breakdown across 01 and 02, with acceptance criteria and running status. Start here to see what's actually being worked on. |
 | [05 — Multiplexer (Mux)](05-multiplexer.md) | **phase 1 implemented** | A lane-based effect mixer for the Salon lamps: pure `internal/mux` primitives, a `muxrun` clock/sink boundary, a mobile-first UI, and a simpler merge mark. |
+| [06 — Positional reveal playground](06-positional-reveal-playground.md) | proposed (HX-019) | In-app playground for positional effects: a `reveal` lane that lights the room in positional order (big→small or reverse, configurable delay) with an SVG room map showing turn-on order. |
+| [07 — Mux usability](07-mux-usability.md) | proposed (HX-020) | Make the mux work e2e: real area positions into the mux, video provider wired, live transition_ms, touch fixes, graph-editor library abstraction, server API tests, Playwright e2e. |
 
 ## Order
 
