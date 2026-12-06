@@ -480,6 +480,10 @@ func solidPixels(lights []Light, c Color) map[string]Color {
 	return out
 }
 
+// AxisValue is the exported axisValue: the scalar position of a light along a
+// named axis, used by the server to order lights for positional walks.
+func AxisValue(axis string, l Light, i, n int) float64 { return axisValue(axis, l, i, n) }
+
 func axisValue(axis string, l Light, i, n int) float64 {
 	switch axis {
 	case "x":

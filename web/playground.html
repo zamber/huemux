@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#000000" id="theme-color-meta">
-<link rel="icon" href="/favicon.svg?v=0.0.5-alpha.9" type="image/svg+xml">
-<link rel="alternate icon" href="/favicon.ico?v=0.0.5-alpha.9" type="image/x-icon">
+<link rel="icon" href="/favicon.svg?v=0.0.5-alpha.11" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico?v=0.0.5-alpha.11" type="image/x-icon">
 <title>HueMux — Playground</title>
 <script src="/shared/standalone-redirect.js"></script>
 <script>
@@ -40,14 +40,14 @@
   <section id="preview" aria-label="Room map">
     <div class="preview-head">
       <div>
-        <p class="eyebrow" data-i18n="playground.room">Room</p>
-        <h1 data-i18n="playground.title">Positional reveal</h1>
+        <p class="eyebrow" id="room-name">Salon</p>
+        <h1 data-i18n="playground.title">Reveal walk</h1>
       </div>
-      <button id="btn-run" class="btn primary" type="button" disabled data-i18n="playground.start">Start</button>
+      <button id="btn-walk-on" class="btn primary" type="button" data-i18n="playground.walkOn">Walk on</button>
     </div>
 
     <svg id="room" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Room map with lights in reveal order"></svg>
-    <p id="room-hint" class="hint" data-i18n="playground.hint">Numbers show the order lights turn on. Drag a setting and the map re-orders live.</p>
+    <p id="room-hint" class="hint" data-i18n="playground.hint">Numbers show the order lights follow when the room is toggled. Change a setting and the map re-orders live; settings apply to the Lights tab room toggle.</p>
 
     <div class="preview-foot">
       <span id="status-dot" class="dot"></span>
@@ -60,7 +60,7 @@
   <div id="controls">
     <label class="switch-row">
       <input id="pg-enable" type="checkbox">
-      <span data-i18n="playground.enable">Reveal lane enabled</span>
+      <span data-i18n="playground.enable">Reveal walk on room toggle</span>
     </label>
 
     <label class="ctl">
@@ -84,43 +84,33 @@
     </label>
 
     <label class="ctl slider">
-      <span data-i18n="playground.speed">Speed (delay between lights)</span>
-      <input id="pg-speed" type="range" min="2" max="200" step="1" value="25">
-      <output id="pg-speed-out"></output>
+      <span data-i18n="playground.delay">Delay between steps</span>
+      <input id="pg-stagger" type="range" min="0" max="2000" step="50" value="250">
+      <output id="pg-stagger-out"></output>
     </label>
 
     <label class="ctl slider">
-      <span data-i18n="playground.width">Width (how many lit at once)</span>
-      <input id="pg-width" type="range" min="2" max="100" step="1" value="25">
-      <output id="pg-width-out"></output>
+      <span data-i18n="playground.step">Lights per step</span>
+      <input id="pg-step" type="range" min="1" max="8" step="1" value="1">
+      <output id="pg-step-out"></output>
     </label>
 
     <label class="ctl slider">
-      <span data-i18n="playground.trail">Trail</span>
-      <input id="pg-trail" type="range" min="0" max="100" step="1" value="15">
-      <output id="pg-trail-out"></output>
-    </label>
-
-    <label class="ctl slider">
-      <span data-i18n="playground.hold">Hold after sweep</span>
-      <input id="pg-hold" type="range" min="0" max="100" step="1" value="0">
-      <output id="pg-hold-out"></output>
-    </label>
-
-    <label class="ctl">
-      <span data-i18n="playground.color">Color</span>
-      <input id="pg-color" type="color" value="#FFB35C">
-    </label>
-
-    <label class="ctl slider">
-      <span data-i18n="playground.brightness">Brightness</span>
-      <input id="pg-brightness" type="range" min="0" max="100" step="1" value="90">
+      <span data-i18n="playground.brightness">Brightness when turning on</span>
+      <input id="pg-brightness" type="range" min="1" max="100" step="1" value="100">
       <output id="pg-brightness-out"></output>
     </label>
 
+    <label class="ctl">
+      <span data-i18n="playground.color">Color when turning on (optional)</span>
+      <input id="pg-color" type="color" value="#FFB35C">
+      <span class="hint" data-i18n="playground.colorHint">Untick "apply color" to keep each lamp's own color</span>
+      <input id="pg-usecolor" type="checkbox" checked>
+    </label>
+
     <div id="bottom-actions">
-      <button id="btn-apply" class="btn primary" type="button" data-i18n="playground.apply">Apply to mux</button>
-      <button id="btn-off" class="btn danger" type="button" data-i18n="playground.off">All off</button>
+      <button id="btn-walk-on-2" class="btn primary" type="button" data-i18n="playground.walkOn">Walk on</button>
+      <button id="btn-walk-off" class="btn danger" type="button" data-i18n="playground.walkOff">Walk off</button>
     </div>
   </div>
 </div>

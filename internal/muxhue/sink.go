@@ -100,7 +100,7 @@ func (s *Sink) Apply(ctx context.Context, out map[string]mux.LightState) error {
 			key: key,
 			cmd: lightctl.LightCommand{
 				On: st.On, Brightness: brightness,
-				R: r, G: g, B: b, TransitionMS: s.transitionMS,
+				R: r, G: g, B: b, HasColor: st.On, TransitionMS: s.transitionMS,
 			},
 		})
 	}

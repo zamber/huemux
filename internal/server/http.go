@@ -51,7 +51,14 @@ type Server struct {
 	muxSink   *muxhue.Sink
 	muxDoc    mux.Document
 	muxInv    []mux.Light
-	mux       *http.ServeMux
+
+	// Reveal walk (HX-019): settings store + active-walk tracking. revealSleep
+	// is injectable for tests.
+	revealStore *config.RevealStore
+	revealMu    sync.Mutex
+	revealWalks map[string]time.Time // room name -> walk expiry
+	revealSleep func(time.Duration)
+	mux         *http.ServeMux
 
 	// p holds both paired-bridge services (screen-sync engine and light
 	// control) behind one lock: they always become valid at the same
@@ -137,6 +144,8 @@ func New(cfg appconfig.Config, store *config.Store, favorites *config.FavoritesS
 	if dir, err := config.Dir(); err == nil {
 		s.presets, _ = preset.NewStore(dir + "/presets")
 		s.muxStore, _ = mux.NewStore(dir + "/mux")
+		s.revealStore, _ = config.NewRevealStore()
+		s.revealWalks = map[string]time.Time{}
 	}
 	if eng != nil || lights != nil {
 		s.setPaired(eng, lights)
@@ -530,6 +539,10 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("/api/mux/off", s.guard(s.handleMuxOff))
 	s.mux.HandleFunc("/api/mux/presets", s.guard(s.handleMuxPresets))
 	s.mux.HandleFunc("/api/mux/presets/{slug}", s.guard(s.handleMuxPresetSlug))
+	// Positional reveal walk settings + preview (HX-019): the Playground tab
+	// edits these; room_toggle from the Lights tab applies them.
+	s.mux.HandleFunc("/api/reveal", s.guard(s.handleRevealRoutes))
+	s.mux.HandleFunc("/api/reveal/walk", s.guard(s.handleRevealWalk))
 }
 
 // ListenAndServe binds the configured address and starts serving.
@@ -1295,11 +1308,26 @@ func (s *Server) handleControlMessage(conn *Conn, payload []byte) {
 			}
 			return
 		case "room_toggle":
+			// When the reveal walk is enabled, a room toggle does not flip
+			// every light at once — the walk applies the on/off setting over
+			// all the room's lights in positional order (HX-019).
+			if s.revealEnabled() {
+				if err := s.startRoomWalk(msg.RID, msg.On); err != nil {
+					log.Printf("huemux: room_toggle reveal walk %s: %v", msg.RID, err)
+				}
+				return
+			}
 			if err := lights.SetRoomOn(ctx, msg.RID, msg.On); err != nil {
 				log.Printf("huemux: room_toggle %s: %v", msg.RID, err)
 			}
 			return
 		case "room_brightness":
+			// While a walk owns the room, the walk already applied the
+			// configured brightness to each light — a group brightness
+			// message would flatten the stagger, so it is swallowed.
+			if s.revealEnabled() && s.walkInProgressGL(msg.RID) {
+				return
+			}
 			if err := lights.SetRoomBrightness(ctx, msg.RID, msg.Brightness); err != nil {
 				log.Printf("huemux: room_brightness %s: %v", msg.RID, err)
 			}

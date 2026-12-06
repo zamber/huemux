@@ -89,3 +89,19 @@ mixer UI picks it up from `Catalog()` with **zero frontend changes**:
   follow-up, not this ticket.
 - DTLS output for the mux (plan 05 Phase 2) — REST at ≤10 Hz is fine for a
   reveal; lamp delay dominates anyway.
+
+## Revision (user review, 2026-12-06)
+
+The first implementation had the Playground inject a `reveal` lane into the
+mux document — which repurposed the temporary "Salon warm pulse" demo document
+and derived brightness from the light's previous on state. Revised design:
+
+- The walk is a **server-side behavior of room toggles**, not a mux lane:
+  `room_toggle` (Lights tab) with reveal enabled starts a walk that applies
+  the room's on/off over all the room's lights in positional order, applying
+  the configured brightness/color per light. Off walks in reverse.
+  `room_brightness` during an active walk is ignored (the walk owns it).
+- Settings are global and server-side (`reveal.json`, `/api/reveal`),
+  previewed from the Playground via `POST /api/reveal/walk`.
+- The mux `reveal` effect remains available in the lane mixer as an ordinary
+  effect; the Playground never edits the mux document anymore.

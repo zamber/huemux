@@ -173,14 +173,20 @@ func applyAreaPositions(inv []mux.Light, positions map[string]preset.Pos3) {
 	}
 }
 
-func (s *Server) resolveMuxLights(ctx context.Context, lights *lightctl.Service) ([]mux.Light, error) {
+// resolveRoomLights lists one room's lights with geometry attached: real
+// entertainment-area channel positions when an area is selected, size rank
+// from the device model, and a synthetic circle as the fallback so radial
+// ordering still works without an area. colorableOnly restricts to
+// color-capable lights (the mux inventory); the reveal walk wants every light
+// in the room, color or not.
+func (s *Server) resolveRoomLights(ctx context.Context, lights *lightctl.Service, roomName string, colorableOnly bool) ([]mux.Light, error) {
 	list, err := lights.ListLights(ctx)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]mux.Light, 0, len(list))
 	for _, l := range list {
-		if l.RoomName != muxRoom || !l.Colorable {
+		if l.RoomName != roomName || (colorableOnly && !l.Colorable) {
 			continue
 		}
 		out = append(out, mux.Light{ID: l.ID, Name: l.Name, Size: sizeRank(l.Archetype, l.ModelID)})
@@ -205,6 +211,10 @@ func (s *Server) resolveMuxLights(ctx context.Context, lights *lightctl.Service)
 		out[i].Y = 0.5 + 0.38*math.Sin(a)
 	}
 	return out, nil
+}
+
+func (s *Server) resolveMuxLights(ctx context.Context, lights *lightctl.Service) ([]mux.Light, error) {
+	return s.resolveRoomLights(ctx, lights, muxRoom, true)
 }
 
 type muxView struct {

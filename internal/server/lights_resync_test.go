@@ -53,6 +53,7 @@ type fakeBridge struct {
 	rooms        []hue.Group
 	grouped      map[string]hue.GroupedLight
 	lastLightPUT map[string]map[string]any // light rid -> last decoded PUT body
+	putOrder     []string                  // light rids in PUT order (reveal-walk tests)
 }
 
 func newFakeBridge(t *testing.T, lights []hue.Light, rooms []hue.Group, grouped map[string]hue.GroupedLight) *fakeBridge {
@@ -102,7 +103,9 @@ func (fb *fakeBridge) serveHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
-		fb.lastLightPUT[strings.TrimPrefix(r.URL.Path, "/clip/v2/resource/light/")] = body
+		rid := strings.TrimPrefix(r.URL.Path, "/clip/v2/resource/light/")
+		fb.lastLightPUT[rid] = body
+		fb.putOrder = append(fb.putOrder, rid)
 		writeV2(w, []any{})
 	default:
 		http.NotFound(w, r)

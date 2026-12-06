@@ -10,6 +10,7 @@ type LightCommand struct {
 	On           bool
 	Brightness   float64 // 0..100
 	R, G, B      uint8
+	HasColor     bool // false: leave the light's color alone (R,G,B are then ignored)
 	TransitionMS int
 }
 
@@ -22,6 +23,9 @@ func (s *Service) ApplyLight(ctx context.Context, rid string, cmd LightCommand) 
 	if brightness > 100 {
 		brightness = 100
 	}
-	x, y := rgbToXY(cmd.R, cmd.G, cmd.B)
-	return s.client.SetLightCommand(ctx, rid, cmd.On, brightness, x, y, cmd.TransitionMS)
+	var x, y float64
+	if cmd.HasColor {
+		x, y = rgbToXY(cmd.R, cmd.G, cmd.B)
+	}
+	return s.client.SetLightCommand(ctx, rid, cmd.On, brightness, x, y, cmd.HasColor, cmd.TransitionMS)
 }
