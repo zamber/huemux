@@ -2,7 +2,7 @@
 
 Type: feature
 Severity: —
-Status: in-progress
+Status: done
 Date: 2026-12-06
 Links: plans/06-positional-reveal-playground.md, HX-020
 Plan: plans/06-positional-reveal-playground.md
@@ -21,4 +21,5 @@ In-app playground for positional effects: a switch + options that reveal lights 
 
 ## Outcome
 
-- (fill in: commit hash, what changed, open questions advanced or closed)
+- commit b9b652e
+- go test ./internal/mux ./internal/server ok (reveal order/reverse/size/hold/z-axis, compile, mux API vs fakeBridge); Playwright e2e vs scripts/fakebridge: playground tab in shell nav, SVG room map with order badges, re-rank on axis/direction change (231->213 on reverse), Apply PUTs reveal lane, Start -> /api/mux/state.running=true, 52 PUT /clip/v2/resource/light/* on fake bridge; screenshot .vibe/shot-playground.png

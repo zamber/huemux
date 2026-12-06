@@ -22,6 +22,7 @@ Update this table in the same commit that changes a ticket's state.
 | HX-015 | proposed | bug | high | Settings UI token generator has ~15 bits of entropy |
 | HX-016 | proposed | bug | high | Concurrent SelectArea leaks DTLS stream and goroutines |
 | HX-017 | proposed | bug | medium | broadcast() blocks all clients on slowest reader |
-| HX-018 | proposed | process | — | Ticket systematization: HX tickets, plans, review and implementation flow |
-| HX-019 | planned | feature | — | Positional reveal playground: ordered lights-up effect with d3/SVG room visualization |
-| HX-020 | planned | feature | — | Mux overhaul: usable e2e effect mixer (catalog, config, chaining, touch-safe editor) |
+| HX-018 | done | process | — | Ticket systematization: HX tickets, plans, review and implementation flow |
+| HX-019 | done | feature | — | Positional reveal playground: ordered lights-up effect with d3/SVG room visualization |
+| HX-020 | done | feature | — | Mux overhaul: usable e2e effect mixer (catalog, config, chaining, touch-safe editor) |
+| HX-021 | proposed | feature | — | Full mux page i18n + graph-canvas library abstraction evaluation (litegraph vs custom SVG) |

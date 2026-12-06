@@ -21,4 +21,5 @@ One ledger (tickets/INDEX.md) for all huemux work: propose → plan → review �
 
 ## Outcome
 
-- (fill in: commit hash, what changed, open questions advanced or closed)
+- commit b9b652e
+- tickets/ + scripts/ticket.py + INDEX.md committed; issues/001-017 triaged as HX-001..HX-017; plans/README links 06/07

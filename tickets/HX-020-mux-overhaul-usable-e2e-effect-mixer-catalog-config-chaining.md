@@ -2,7 +2,7 @@
 
 Type: feature
 Severity: —
-Status: in-progress
+Status: done
 Date: 2026-12-06
 Links: plans/05-multiplexer.md, plans/07-mux-usability.md, HX-019
 Plan: plans/07-mux-usability.md
@@ -21,4 +21,5 @@ Make the mux actually usable: effects properly exposed and configurable, lanes c
 
 ## Outcome
 
-- (fill in: commit hash, what changed, open questions advanced or closed)
+- commit b9b652e
+- go test ./... ok incl. new internal/server/mux_api_test.go (GET/PUT/start/stop/off/presets CRUD, 400/409, live transition_ms=777); video provider wired from engine zone colors; mux re-attaches on select_area; slider-touch.js on mux.html; node-editor pinch fixed (own pointer map, touch-action pan-y); check-i18n 0 problems; e2e same recipe as HX-019. Deferred to HX-021: full mux i18n, graph-canvas.js abstraction; DTLS mux sink stays deferred (plan 07)
