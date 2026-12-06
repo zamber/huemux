@@ -10,7 +10,6 @@ import (
 
 	"github.com/zamber/huemux/internal/hue"
 	"github.com/zamber/huemux/internal/mux"
-	"github.com/zamber/huemux/internal/preset"
 )
 
 // salonLights builds a fake Salon inventory: two colorable lamps, one
@@ -287,7 +286,7 @@ func TestApplyAreaPositions(t *testing.T) {
 		{ID: "a", Size: 1},
 		{ID: "b", Size: 0.2},
 	}
-	applyAreaPositions(inv, map[string]preset.Pos3{
+	applyAreaPositions(inv, map[string]hue.Position{
 		"a": {X: -1, Y: 0, Z: 1},
 		// b intentionally absent → stays on the fallback circle
 	})

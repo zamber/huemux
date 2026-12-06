@@ -105,3 +105,42 @@ and derived brightness from the light's previous on state. Revised design:
   previewed from the Playground via `POST /api/reveal/walk`.
 - The mux `reveal` effect remains available in the lane mixer as an ordinary
   effect; the Playground never edits the mux document anymore.
+
+## Revision 2 (refinement + design review, 2026-12-06)
+
+Two review agents (refinement with simulator repro, adversarial design
+review) plus user testing on the lights-profile deployment produced these
+changes:
+
+- **Positions without an engine or a selected area.** `lightctl.Service.
+  AreaPositions` reads `entertainment_configuration` + `entertainment`
+  resources over plain CLIP REST (cached 30 s, service→light resolution
+  cached) — the walk uses real area geometry on `--profile=lights` where the
+  Sync tab is disabled. `positionMapFor` merges candidates deterministically:
+  engine-selected area first (full profile), then REST areas sorted by id,
+  best room-overlap first, per-light fallback across areas; the synthetic
+  circle is only for lights no area knows. The view reports `area_source`
+  (engine | bridge | fallback) so the UI can say why the layout looks as it
+  does instead of showing a dead-end error.
+- **Error semantics:** walk endpoint is async (204 in <1 ms, was ~0.8 s of
+  blocking bridge reads), 405 on wrong method, 404 JSON for unknown rooms,
+  400 for invalid axis/direction/color on PUT (numbers still clamp), 502 with
+  a stable "bridge unreachable" message instead of raw dial errors, WS
+  room_toggle falls back to a plain SetRoomOn if walk resolution fails (a
+  toggle never silently no-ops).
+- **Walk marker race fixed:** markers are registered synchronously keyed by
+  `gl:<rid>`/`room:<name>` before any bridge reads, so the room_brightness
+  that lights.js sends right after room_toggle is swallowed from the first
+  moment. Overlapping toggles cancel the previous walk (per-key cancel func)
+  instead of racing.
+- **Latency:** walk steps dispatch on a timer (no per-step wait on the
+  slowest PUT — measured 203 ms → 50 ms step period), bridge HTTP transport
+  pool bounded (16 conns/host) instead of default 2 idle / unlimited total,
+  `/api/reveal` reads use a 2 s-cached light list (was ~8 bridge GETs per
+  300 ms poll → ~25 req/s), playground polls at 500 ms and no longer stomps
+  controls mid-edit.
+- **Capability guards:** walk-on sends brightness only to dimmable lights and
+  color only to colorable ones.
+- **Size axis:** forward = big→small (descending), matching the UI label.
+- Playground gained a room picker (any room, not just Salon).
+- Server pushes `reveal_walk` started/done WS frames for UIs.

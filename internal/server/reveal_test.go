@@ -21,14 +21,14 @@ func TestOrderRoomLights(t *testing.T) {
 	}
 	s := config.RevealSettings{Axis: "size", Direction: "forward"}
 	got := orderRoomLights(s, lights)
-	want := []string{"candle", "play", "big"} // small → big
+	want := []string{"big", "play", "candle"} // size forward = big → small (matches the UI label)
 	if got[0].ID != want[0] || got[1].ID != want[1] || got[2].ID != want[2] {
 		t.Fatalf("size forward order = %v, want %v", ids(got), want)
 	}
 	s.Direction = "reverse"
 	got = orderRoomLights(s, lights)
-	if got[0].ID != "big" {
-		t.Fatalf("size reverse should start with big, got %v", ids(got))
+	if got[0].ID != "candle" {
+		t.Fatalf("size reverse should start with candle, got %v", ids(got))
 	}
 	s = config.RevealSettings{Axis: "x", Direction: "forward"}
 	got = orderRoomLights(s, lights)
@@ -64,19 +64,19 @@ func TestRevealWalkOnRoom(t *testing.T) {
 	s.revealStore.Set(settings)
 
 	ctx := context.Background()
-	geom, _, err := s.revealRoom(ctx, muxRoom)
+	geom, all, _, _, err := s.revealRoom(ctx, muxRoom)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(geom) != 3 {
 		t.Fatalf("salon geom lights = %d, want 3", len(geom))
 	}
-	s.walkRoom(ctx, muxRoom, true, s.revealStore.Get(), geom)
+	s.walkRoom(ctx, "room:"+muxRoom, muxRoom, true, s.revealStore.Get(), geom, all)
 
 	fb.mu.Lock()
 	defer fb.mu.Unlock()
-	// size order: candle (0.2), play (0.45), big (1.0)
-	wantOrder := []string{"l-candle", "l-play", "l-big"}
+	// size order forward = big → small: big (1.0), play (0.45), candle (0.2)
+	wantOrder := []string{"l-big", "l-play", "l-candle"}
 	if len(fb.putOrder) != 3 {
 		t.Fatalf("putOrder = %v, want %v", fb.putOrder, wantOrder)
 	}
@@ -110,15 +110,15 @@ func TestRevealWalkOff(t *testing.T) {
 	s.revealStore.Set(settings)
 
 	ctx := context.Background()
-	geom, _, err := s.revealRoom(ctx, muxRoom)
+	geom, all, _, _, err := s.revealRoom(ctx, muxRoom)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.walkRoom(ctx, muxRoom, false, s.revealStore.Get(), geom)
+	s.walkRoom(ctx, "room:"+muxRoom, muxRoom, false, s.revealStore.Get(), geom, all)
 
 	fb.mu.Lock()
 	defer fb.mu.Unlock()
-	wantOrder := []string{"l-big", "l-play", "l-candle"} // reverse of on
+	wantOrder := []string{"l-candle", "l-play", "l-big"} // off walks reverse of on
 	for i, rid := range wantOrder {
 		if fb.putOrder[i] != rid {
 			t.Fatalf("off putOrder[%d] = %s, want %s (full: %v)", i, fb.putOrder[i], rid, fb.putOrder)

@@ -7,13 +7,14 @@
 (function () {
   'use strict';
 
-  var ROOM = 'Salon';
   var LS_KEY = 'huemux.playground';
+  var ROOM = (function () { try { return localStorage.getItem(LS_KEY + '.room') || 'Salon'; } catch (_) { return 'Salon'; } })();
 
   var state = {
     view: null,      // last GET /api/reveal view
     room: ROOM,
     saveTimer: null,
+    lastSent: null,  // last settings JSON we PUT — don't stomp controls with our own echo
   };
 
   function $(id) { return document.getElementById(id); }
@@ -83,7 +84,9 @@
   function saveSettings() {
     clearTimeout(state.saveTimer);
     state.saveTimer = setTimeout(function () {
-      api('/api/reveal', { method: 'PUT', body: JSON.stringify(settingsFromUI()) })
+      var body = JSON.stringify(settingsFromUI());
+      state.lastSent = body;
+      api('/api/reveal', { method: 'PUT', body: body })
         .then(function () {
           $('save-state').textContent = HueMuxI18n.t('playground.saved');
           setTimeout(function () { $('save-state').textContent = ''; }, 1500);
@@ -147,7 +150,7 @@
     var st = $('status-text'), dot = $('status-dot');
     var v = state.view;
     if (!v) { st.textContent = '…'; return; }
-    $('room-name').textContent = v.room;
+
     if (v.walking) {
       st.textContent = HueMuxI18n.t('playground.walking');
       dot.className = 'dot on';
@@ -176,14 +179,26 @@
   function refresh() {
     return api('/api/reveal?room=' + encodeURIComponent(state.room)).then(function (v) {
       state.view = v;
-      uiFromSettings(v.settings);
+      // Don't stomp a control the user is mid-edit on: only re-apply the
+      // server settings when they differ from what we last sent (or on first load).
+      var incoming = JSON.stringify(v.settings);
+      if (!state.lastSent || state.lastSent !== incoming) {
+        uiFromSettings(v.settings);
+      }
       renderRoom();
       renderStatus();
-      renderError(v.lights.length === 0 || v.lights.every(function (l) { return !l.has_position; })
-        ? HueMuxI18n.t('playground.noPositions') : null);
+      var fallback = v.area_source === 'fallback';
+      renderHint(fallback ? HueMuxI18n.t('playground.noPositions') : null);
     }).catch(function (e) {
       renderError(e.message);
     });
+  }
+
+  function renderHint(msg) {
+    var el = $('error-line');
+    el.hidden = !msg;
+    el.className = msg ? 'hint-line' : 'error';
+    if (msg) el.textContent = msg;
   }
 
   function walk(on) {
@@ -198,7 +213,7 @@
     pollTimer = setInterval(function () {
       if (document.hidden) return;
       refresh();
-    }, 300);
+    }, 500);
   }
   function stopPolling() { if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
 
@@ -215,9 +230,29 @@
     $('btn-walk-off').addEventListener('click', function () { walk(false); });
   }
 
+  function loadRooms() {
+    return api('/api/rooms').then(function (rooms) {
+      var sel = $('pg-room');
+      sel.innerHTML = '';
+      (rooms || []).forEach(function (r) {
+        var o = document.createElement('option');
+        o.value = r.name; o.textContent = r.name;
+        sel.appendChild(o);
+      });
+      sel.value = state.room;
+    }).catch(function () {});
+  }
+
   function boot() {
     bind();
-    refresh().then(function () { startPolling(); });
+    loadRooms().then(function () {
+      $('pg-room').addEventListener('change', function () {
+        state.room = $('pg-room').value;
+        try { localStorage.setItem(LS_KEY + '.room', state.room); } catch (_) {}
+        refresh();
+      });
+      refresh().then(function () { startPolling(); });
+    });
     if (window.HueMuxI18n && HueMuxI18n.init) HueMuxI18n.applyTo(document);
   }
 

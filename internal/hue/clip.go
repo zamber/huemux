@@ -43,6 +43,14 @@ func NewClient(bridgeIP, username, certSHA256 string) *Client {
 			Timeout: 10 * time.Second,
 			Transport: &http.Transport{
 				TLSClientConfig: tlsConfigForCert(certSHA256),
+				// Walk/mux output fans out per-light PUTs; the Go defaults
+				// (MaxIdleConnsPerHost=2, MaxConnsPerHost unlimited) make a
+				// large step pay a fresh TLS handshake per extra connection
+				// or open one per light at once. A bounded pool reuses
+				// connections and queues gracefully instead.
+				MaxIdleConns:        32,
+				MaxIdleConnsPerHost: 16,
+				MaxConnsPerHost:     16,
 			},
 		},
 	}

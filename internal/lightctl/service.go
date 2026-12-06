@@ -9,6 +9,7 @@ package lightctl
 import (
 	"context"
 	"sync"
+	"time"
 
 	"github.com/zamber/huemux/internal/config"
 	"github.com/zamber/huemux/internal/hue"
@@ -92,6 +93,20 @@ type Service struct {
 	roomByDevice  map[string]hue.Group // device rid -> owning room
 	modelByDevice map[string]string    // device rid -> product model_id
 	groupByID     map[string]hue.Group // room/zone id -> group (for scene group-name lookup)
+
+	// Entertainment-area channel positions, readable over plain CLIP REST
+	// without selecting or streaming an area — this is what lets the reveal
+	// walk use real geometry on a lights-only deployment (no engine).
+	areaPosCache map[string]map[string]hue.Position // area id -> light rid -> position
+	areaPosAt    time.Time
+	svcLight     map[string]string // entertainment service rid -> light rid (refresh cache)
+
+	// Cached listings for hot read paths (the playground polls /api/reveal).
+	// The eventstream keeps state fresh between TTL expiries; the TTL only
+	// bounds how stale a burst of polls can be.
+	listLightsCache []Light
+	listLightsAt    time.Time
+	roomNameByGL    map[string]string // grouped_light rid -> room name
 }
 
 // New builds a Service for an already-paired bridge.
@@ -138,12 +153,51 @@ func (s *Service) refreshGroups(ctx context.Context) error {
 		}
 	}
 
+	roomNameByGL := make(map[string]string, len(byID))
+	for _, g := range byID {
+		if gl := g.GroupedLightRID(); gl != "" {
+			roomNameByGL[gl] = g.Metadata.Name
+		}
+	}
+
 	s.mu.Lock()
 	s.roomByDevice = byDevice
 	s.modelByDevice = models
 	s.groupByID = byID
+	s.roomNameByGL = roomNameByGL
 	s.mu.Unlock()
 	return nil
+}
+
+// RoomNameByGroupedLight resolves a grouped_light rid to its room/zone name
+// from the cached group map — no bridge round-trip (the WS read loop calls
+// this per room message).
+func (s *Service) RoomNameByGroupedLight(groupedLightRID string) string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.roomNameByGL[groupedLightRID]
+}
+
+// ListLightsCached is ListLights with a short TTL cache, for poll-driven UI
+// (the reveal playground). Eventstream updates still flow through Subscribe;
+// this only bounds redundant REST reads.
+func (s *Service) ListLightsCached(ctx context.Context) ([]Light, error) {
+	s.mu.RLock()
+	cached := s.listLightsCache
+	fresh := time.Since(s.listLightsAt) < 2*time.Second
+	s.mu.RUnlock()
+	if fresh && cached != nil {
+		return cached, nil
+	}
+	list, err := s.ListLights(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	s.listLightsCache = list
+	s.listLightsAt = time.Now()
+	s.mu.Unlock()
+	return list, nil
 }
 
 // ListLights fetches every light, enriched with room name and favorite flag.
@@ -375,4 +429,62 @@ func translateUpdate(d map[string]any) (LightEvent, bool) {
 		}
 	}
 	return le, true
+}
+
+// areaPositionsTTL bounds how long entertainment-area channel positions are
+// cached. The areas change only when the user reconfigures them in the Hue
+// app, so a short TTL is plenty; there is no eventstream subscription here.
+const areaPositionsTTL = 30 * time.Second
+
+// AreaPositions returns every entertainment area's channel positions as
+// area id -> light rid -> position, read over plain CLIP REST. No area is
+// selected and nothing is streamed — the entertainment_configuration and
+// entertainment resources are ordinary REST reads, so this works on a
+// lights-only deployment with no engine.
+func (s *Service) AreaPositions(ctx context.Context) (map[string]map[string]hue.Position, error) {
+	s.mu.RLock()
+	cached := s.areaPosCache
+	fresh := time.Since(s.areaPosAt) < areaPositionsTTL
+	s.mu.RUnlock()
+	if fresh && cached != nil {
+		return cached, nil
+	}
+
+	areas, err := s.client.ListEntertainmentConfigurations(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.mu.RLock()
+	svcLight := s.svcLight
+	s.mu.RUnlock()
+	if svcLight == nil {
+		svcLight = map[string]string{}
+	}
+	out := make(map[string]map[string]hue.Position, len(areas))
+	for _, a := range areas {
+		pos := make(map[string]hue.Position, len(a.Channels))
+		for _, ch := range a.Channels {
+			for _, m := range ch.Members {
+				lid, ok := svcLight[m.Service.RID]
+				if !ok {
+					var err error
+					lid, err = s.client.ResolveLightForService(ctx, m.Service.RID)
+					if err != nil || lid == "" {
+						continue
+					}
+					svcLight[m.Service.RID] = lid
+				}
+				pos[lid] = ch.Position
+			}
+		}
+		if len(pos) > 0 {
+			out[a.ID] = pos
+		}
+	}
+	s.mu.Lock()
+	s.areaPosCache = out
+	s.areaPosAt = time.Now()
+	s.svcLight = svcLight
+	s.mu.Unlock()
+	return out, nil
 }

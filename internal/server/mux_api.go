@@ -14,11 +14,11 @@ import (
 	"time"
 
 	"github.com/zamber/huemux/internal/engine"
+	"github.com/zamber/huemux/internal/hue"
 	"github.com/zamber/huemux/internal/lightctl"
 	"github.com/zamber/huemux/internal/mux"
 	"github.com/zamber/huemux/internal/muxhue"
 	"github.com/zamber/huemux/internal/muxrun"
-	"github.com/zamber/huemux/internal/preset"
 )
 
 // muxRoom is the only room the multiplexer drives. The user asked for the
@@ -160,7 +160,7 @@ func sizeRank(archetype, modelID string) float64 {
 // applyAreaPositions stamps real entertainment-area channel positions onto
 // the inventory, normalized from Hue's -1..+1 to the mux's 0..1. Lights the
 // area does not cover keep HasPos=false and get the circle fallback.
-func applyAreaPositions(inv []mux.Light, positions map[string]preset.Pos3) {
+func applyAreaPositions(inv []mux.Light, positions map[string]hue.Position) {
 	for i := range inv {
 		p, ok := positions[inv[i].ID]
 		if !ok {
@@ -173,17 +173,83 @@ func applyAreaPositions(inv []mux.Light, positions map[string]preset.Pos3) {
 	}
 }
 
-// resolveRoomLights lists one room's lights with geometry attached: real
-// entertainment-area channel positions when an area is selected, size rank
-// from the device model, and a synthetic circle as the fallback so radial
-// ordering still works without an area. colorableOnly restricts to
-// color-capable lights (the mux inventory); the reveal walk wants every light
-// in the room, color or not.
-func (s *Server) resolveRoomLights(ctx context.Context, lights *lightctl.Service, roomName string, colorableOnly bool) ([]mux.Light, error) {
-	list, err := lights.ListLights(ctx)
-	if err != nil {
-		return nil, err
+// positionMapFor picks position sources for a room's lights. The engine's
+// selected area (full profile) is the highest-priority candidate; on a
+// lights-only profile the bridge's own entertainment areas are read over
+// plain CLIP REST — no area is selected or streamed. The winning area is the
+// one with the largest overlap with the room's lights, ties broken
+// deterministically by area id; lights the winner does not cover fall back
+// to other areas, and only lights no area knows get the circle fallback.
+func (s *Server) positionMapFor(ctx context.Context, list []lightctl.Light, roomName string, roomLightIDs []string) map[string]hue.Position {
+	inRoom := make(map[string]bool, len(roomLightIDs))
+	for _, id := range roomLightIDs {
+		inRoom[id] = true
 	}
+	merged := map[string]hue.Position{}
+
+	// Candidate areas, engine-selected first, then REST areas sorted by id so
+	// the merge is deterministic (Go map iteration order is not).
+	type cand struct {
+		id  string
+		pos map[string]hue.Position
+	}
+	var cands []cand
+	if eng := s.engine(); eng != nil {
+		if _, pos := eng.MusicLayout(); len(pos) > 0 {
+			p := make(map[string]hue.Position, len(pos))
+			for rid, v := range pos {
+				p[rid] = hue.Position{X: v.X, Y: v.Y, Z: v.Z}
+			}
+			cands = append(cands, cand{"engine:selected", p})
+		}
+	}
+	if s.lights() != nil {
+		if areas, err := s.lights().AreaPositions(ctx); err == nil {
+			ids := make([]string, 0, len(areas))
+			for id := range areas {
+				ids = append(ids, id)
+			}
+			sort.Strings(ids)
+			for _, id := range ids {
+				cands = append(cands, cand{id, areas[id]})
+			}
+		}
+	}
+	// Overlap-ranked merge: best-overlap area first, then per-light fallback
+	// from the remaining candidates in deterministic order.
+	sort.SliceStable(cands, func(a, b int) bool {
+		oa, ob := 0, 0
+		for rid := range cands[a].pos {
+			if inRoom[rid] {
+				oa++
+			}
+		}
+		for rid := range cands[b].pos {
+			if inRoom[rid] {
+				ob++
+			}
+		}
+		if oa != ob {
+			return oa > ob
+		}
+		return cands[a].id < cands[b].id
+	})
+	for _, c := range cands {
+		for rid, p := range c.pos {
+			if _, ok := merged[rid]; !ok {
+				merged[rid] = p
+			}
+		}
+	}
+	return merged
+}
+
+// geometryFromList builds the positioned light list for a room from an
+// already-fetched light list: size rank from the device model, real
+// entertainment-area channel positions when any are known (see
+// positionMapFor), and a synthetic circle as the last-resort fallback so
+// radial ordering still works when no area knows a light.
+func (s *Server) geometryFromList(ctx context.Context, list []lightctl.Light, roomName string, colorableOnly bool) []mux.Light {
 	out := make([]mux.Light, 0, len(list))
 	for _, l := range list {
 		if l.RoomName != roomName || (colorableOnly && !l.Colorable) {
@@ -192,15 +258,14 @@ func (s *Server) resolveRoomLights(ctx context.Context, lights *lightctl.Service
 		out = append(out, mux.Light{ID: l.ID, Name: l.Name, Size: sizeRank(l.Archetype, l.ModelID)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	// Real geometry when an entertainment area is selected: channel positions
-	// from the engine's current layout, normalized to 0..1.
-	if eng := s.engine(); eng != nil {
-		_, positions := eng.MusicLayout()
-		applyAreaPositions(out, positions)
+	ids := make([]string, len(out))
+	for i, l := range out {
+		ids[i] = l.ID
 	}
-	// Fallback for lights without area positions (or no area selected): a
-	// circle is stable and makes radial effects meaningful, and keeps the
-	// preview two-dimensional without a bridge round-trip.
+	applyAreaPositions(out, s.positionMapFor(ctx, list, roomName, ids))
+	// Fallback for lights no area knows about (or no areas at all): a circle
+	// is stable and keeps radial effects meaningful without a bridge
+	// round-trip.
 	n := len(out)
 	for i := range out {
 		if out[i].HasPos || n == 0 {
@@ -210,7 +275,15 @@ func (s *Server) resolveRoomLights(ctx context.Context, lights *lightctl.Service
 		out[i].X = 0.5 + 0.38*math.Cos(a)
 		out[i].Y = 0.5 + 0.38*math.Sin(a)
 	}
-	return out, nil
+	return out
+}
+
+func (s *Server) resolveRoomLights(ctx context.Context, lights *lightctl.Service, roomName string, colorableOnly bool) ([]mux.Light, error) {
+	list, err := lights.ListLights(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return s.geometryFromList(ctx, list, roomName, colorableOnly), nil
 }
 
 func (s *Server) resolveMuxLights(ctx context.Context, lights *lightctl.Service) ([]mux.Light, error) {

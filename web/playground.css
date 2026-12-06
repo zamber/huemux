@@ -153,3 +153,6 @@ input[type="range"] { width: 100%; accent-color: #ffb35c; min-height: 32px; }
 }
 #toast.show { opacity: .95; }
 #toast.err { background: #7f1d1d; }
+
+.hint-line { color: #d8a657; font-size: 12px; margin: 6px 2px 0; }
+#pg-room { background: transparent; border: none; color: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .6; }

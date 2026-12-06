@@ -274,6 +274,7 @@
     "armed": "Armed — room toggle walks the lights",
     "disarmed": "Off — room toggle switches all at once",
     "notPaired": "Bridge not paired yet",
-    "noPositions": "no entertainment area selected — using fallback layout; select an area on the Sync tab for real positions"
+    "noPositions": "no entertainment areas on the bridge cover this room — using fallback layout; define an area in the Hue app for real positions",
+    "room": "Room"
   }
 }

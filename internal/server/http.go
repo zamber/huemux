@@ -53,10 +53,11 @@ type Server struct {
 	muxInv    []mux.Light
 
 	// Reveal walk (HX-019): settings store + active-walk tracking. revealSleep
-	// is injectable for tests.
+	// is injectable for tests. Walk markers are keyed "room:<name>" /
+	// "gl:<grouped_light rid>".
 	revealStore *config.RevealStore
 	revealMu    sync.Mutex
-	revealWalks map[string]time.Time // room name -> walk expiry
+	revealWalks map[string]*walkHandle
 	revealSleep func(time.Duration)
 	mux         *http.ServeMux
 
@@ -145,7 +146,7 @@ func New(cfg appconfig.Config, store *config.Store, favorites *config.FavoritesS
 		s.presets, _ = preset.NewStore(dir + "/presets")
 		s.muxStore, _ = mux.NewStore(dir + "/mux")
 		s.revealStore, _ = config.NewRevealStore()
-		s.revealWalks = map[string]time.Time{}
+		s.revealWalks = map[string]*walkHandle{}
 	}
 	if eng != nil || lights != nil {
 		s.setPaired(eng, lights)
@@ -1312,9 +1313,7 @@ func (s *Server) handleControlMessage(conn *Conn, payload []byte) {
 			// every light at once — the walk applies the on/off setting over
 			// all the room's lights in positional order (HX-019).
 			if s.revealEnabled() {
-				if err := s.startRoomWalk(msg.RID, msg.On); err != nil {
-					log.Printf("huemux: room_toggle reveal walk %s: %v", msg.RID, err)
-				}
+				s.startRoomWalk(msg.RID, msg.On)
 				return
 			}
 			if err := lights.SetRoomOn(ctx, msg.RID, msg.On); err != nil {
