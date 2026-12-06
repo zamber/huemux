@@ -10,7 +10,6 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"sync"
 )
@@ -143,7 +142,7 @@ func serveEventStream(w http.ResponseWriter, r *http.Request) {
 		case <-r.Context().Done():
 			return
 		case msg := <-ch:
-			fmt.Fprint(w, msg)
+			_, _ = fmt.Fprint(w, msg)
 			if flusher != nil {
 				flusher.Flush()
 			}
@@ -297,11 +296,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 func main() {
 	srv := httptest.NewTLSServer(http.HandlerFunc(handler))
 	addr := srv.Listener.Addr().String()
-	fmt.Printf("FAKEBRIDGE %s\n", addr)
-	if f, err := os.Create("/var/home/catwars/.vibe/fakebridge.addr"); err == nil {
-		fmt.Fprintf(f, "%s\n", addr)
-		f.Close()
-	}
+	_, _ = fmt.Printf("FAKEBRIDGE %s\n", addr)
 	log.Println("fake bridge listening on", addr)
 	select {}
 }
