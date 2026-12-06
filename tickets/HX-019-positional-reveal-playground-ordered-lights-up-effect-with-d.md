@@ -21,20 +21,5 @@ In-app playground for positional effects: a switch + options that reveal lights 
 
 ## Outcome
 
-- commit 1db9e94
-- corrected per user review (see Corrections section): walk is server-side on room_toggle over ALL room lights in positional order applying configured brightness (not previous on value); off walks reverse; room_brightness swallowed during walk; settings in reveal.json via /api/reveal; Playground no longer touches /api/mux. Tests: TestRevealWalkOnRoom/TestRevealWalkOff (PUT order+bodies vs fakeBridge), TestRevealAPI, TestOrderRoomLights, TestRevealValidate; golangci-lint 0 issues; check-i18n 0 problems; Playwright e2e vs scripts/fakebridge: Lights-tab Salon room-card click -> WS room_toggle -> staggered PUTs light-3,light-1,light-2 (size order); Playground Walk-on -> 'reveal walk room=Salon on=true lights=4 stagger=100ms'
-
-## Refinement round 2 (refinement agent + design review + simulator, 2026-12-06)
-
-User report on lights.lan (lights profile): walk "fails miserably" in the UI,
-misleading API errors, lights lag while animating. Reproduced against
-`scripts/fakebridge` with `--profile=lights`; fixes in the follow-up commit
-(see plan 06 Revision 2): positions now sourced from the bridge's entertainment
-areas over plain REST (no engine/selected area needed — deterministic
-overlap-ranked merge with per-light fallback, `area_source` in the API);
-walk endpoint async + honest error codes (204/400/404/405, no raw dial
-errors); walk markers registered synchronously by grouped_light rid (kills the
-room_brightness race) with cancel-on-supersede; timer-dispatched steps (no
-per-step wait) + bounded HTTP pool + 2 s-cached reads (kills the read storm
-competing with walk PUTs); capability-guarded PUTs; size axis = big→small;
-playground room picker + no control stomping; `reveal_walk` WS frames.
+- commit 9e3ca1c
+- refinement round 2 (a8c4c70 + 9e3ca1c), reviewed by refinement agent (simulator repro) + adversarial design review; see Corrections/Refinement sections and plans/06 Revision 2. Simulator e2e (--profile=lights, scripts/fakebridge): /api/reveal returns area_source=bridge with real x/y/z has_position=true (no engine, no selected area); walk 204 in 0.9ms; unknown room 404 JSON; bad axis 400; GET walk 405; Playwright: room picker, no error-line, axis switch re-ranks map at real coords, Walk on lights all 4 lights at configured 70%; walk dispatch order asserted in Go tests (-count=5). CI green; v0.0.5-alpha.12 auto-deployed to lights.lan via huemux-autodeploy timer path; /api/reveal on lights.lan shows area_source=bridge, all 9 Salon lights has_position=true
