@@ -1,17 +1,16 @@
 body { margin: 0; }
 
-/* --page-pad is read by .room-header below, which has to cancel exactly this
-   inset to reach the screen edges. Declared as a variable so the two cannot
-   drift apart. */
 #app { --page-pad: 1rem; max-width: 1600px; margin: 0 auto; padding: 0.6rem var(--page-pad) 2rem; }
 
 .lights-toolbar { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0; }
 
+/* Connection dot: only non-default states get one — while connected the dot
+   is hidden (shared/theme.css .dot.ok { display:none }), since connected is
+   the normal, perpetual state and a perpetual green dot says nothing. */
 .dot {
   width: 10px; height: 10px; border-radius: 50%; background: var(--danger);
   display: inline-block; margin-inline-start: auto;
 }
-.dot.ok { background: var(--success); }
 .dot.warn { background: var(--warning); }
 
 /* Shown only while a screen-sync stream is actually active (any client,
@@ -32,10 +31,10 @@ body { margin: 0; }
    lights-specific remains here; it was a private copy of that pattern until
    the pattern got a name. */
 
-/* #lights-grid itself is just a vertical stack of room cards (or, for the
+/* #lights-grid itself is just a vertical stack of room sections (or, for the
    single-room filter, one bare .lights-cards-grid) — the actual card grid
    lives on .lights-cards-grid so it can apply equally to a lone grid and to
-   each room card's own grid. Default is 2 columns (the phone layout this
+   each room section's own grid. Default is 2 columns (the phone layout this
    app is used on); the column-count setting overrides --light-cols inline
    (see lights.js gridStyleAttr). */
 .lights-grid { display: block; }
@@ -67,16 +66,13 @@ body { margin: 0; }
    grid cells. */
 .lights-cards-grid .all-lights-tile { grid-column: 1 / -1; }
 
+/* A room is a section, not a card: a divider rule across the page with a
+   header row under it. The bordered .light-cards inside are the actual
+   controls — wrapping them in another bordered, filled box was card-in-card. */
 .room-card {
-  border: 1px solid var(--border);
-  background: var(--card);
-  border-radius: 16px;
-  margin-bottom: 1.2rem;
-  /* The collapse animation needs the body clipped to the card's rounded
-     corners. This also means the old sticky room header cannot exist here
-     (position:sticky inside overflow:hidden never sticks) — the card header
-     itself is the room identity now. */
-  overflow: hidden;
+  border-top: 1px solid var(--border);
+  margin-bottom: 0.9rem;
+  padding-top: 0.5rem;
 }
 .room-card:last-child { margin-bottom: 0; }
 .room-card-head {
@@ -85,9 +81,10 @@ body { margin: 0; }
   gap: 0.6rem;
   width: 100%;
   min-height: 48px;
-  padding: 0.45rem 0.9rem;
+  padding: 0.5rem 0;
   background: transparent;
   border: 0;
+  border-radius: 10px;
   color: var(--ink);
   font-weight: 600;
   font-size: 0.9rem;
@@ -120,9 +117,9 @@ body { margin: 0; }
 .room-card.collapsed .room-card-chevron { transform: rotate(-90deg); }
 .room-card-body { overflow: hidden; transition: max-height 0.2s ease; }
 .room-card.collapsed .room-card-body { max-height: 0; }
-.room-card-body-inner { padding: 0.75rem; }
+.room-card-body-inner { padding: 0.75rem 0 0; }
 /* A room's own scenes sit right below that room's light cards, inside the
-   same card — needs its own top margin so it doesn't butt up against the
+   same section — needs its own top margin so it doesn't butt up against the
    cards above it. */
 .room-card-body .scenes-strip { margin-top: 0.75rem; }
 
@@ -163,8 +160,8 @@ body { margin: 0; }
    colour wash (multiGradientStyle) as identity. */
 .light-card.all-lights-tile { border: 0; background: transparent; }
 /* The all-lights tile's own wrapper is a direct child of #lights-grid —
-   spacing it like a room card, which carries the margin-bottom. */
-#lights-grid > .lights-cards-grid { margin: 0.6rem 0 1.2rem; }
+   spacing it like a room section, which carries the margin-bottom. */
+#lights-grid > .lights-cards-grid { margin: 0.6rem 0 0.9rem; }
 
 .light-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 44px; margin-bottom: 0.7rem; }
 .light-card-head h3 {
@@ -251,8 +248,10 @@ body { margin: 0; }
   .room-icon, .room-card-chevron { width: 24px; height: 24px; }
 }
 
+/* Plain small muted label above the zone-scenes strip — no uppercase or
+   letter-spacing "eyebrow" styling. */
 .scenes-section { margin-top: 1.2rem; }
-.scenes-section h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin: 0 0 0.5rem; }
+.scenes-section h2 { font-size: 0.8rem; font-weight: 600; color: var(--ink-muted); margin: 0 0 0.5rem; }
 /* The zone-scenes strip wraps like the room-internal strips — multiple rows
    inside the main container, never an overflowing single row. The shared
    .scenes-strip rule in theme.css provides flex-wrap; the grouped Favorites
@@ -303,7 +302,7 @@ body { margin: 0; }
 .color-picker-swatch { width: 56px; height: 56px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.3); }
 .color-picker-cursor {
   position: fixed; z-index: 1001; width: 40px; height: 40px;
-  border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  border-radius: 50%; border: 3px solid #fff;
   transform: translate(-50%, -50%); pointer-events: none;
 }
 .color-picker-cursor[hidden] { display: none; }

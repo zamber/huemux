@@ -49,19 +49,19 @@
   <div class="lights-toolbar hm-dropdown-anchor">
     <details id="filter-details" class="hm-dropdown">
       <summary>
-        <span id="filter-summary">Categories</span>
+        <span id="filter-summary" data-i18n="lights.filterCategories">Categories</span>
       </summary>
       <div id="filter-list" class="hm-dropdown-panel"></div>
     </details>
     <button type="button" id="stop-streaming-btn" class="stop-streaming-btn" hidden data-i18n="lights.stopStreaming">Stop streaming</button>
-    <span id="conn-dot" class="dot" title="connection to HueMux"></span>
+    <span id="conn-dot" class="dot" title="disconnected" data-i18n-attr="title:sync.status.disconnected"></span>
   </div>
 
   <main id="lights-grid" class="lights-grid"></main>
 
-  <!-- The zone-scenes strip sits below the room cards as a bottom presets
+  <!-- The zone-scenes strip sits below the room sections as a bottom presets
        row: direct light control first, one-gesture-away scenes second.
-       Room-scoped scenes stay inside their room cards (see lights.js). -->
+       Room-scoped scenes stay inside their room sections (see lights.js). -->
   <section id="scenes-section" class="scenes-section" hidden>
     <h2 data-i18n="lights.entertainmentScenes">Entertainment area scenes</h2>
     <div id="scenes-strip" class="scenes-strip"></div>

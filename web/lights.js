@@ -492,7 +492,7 @@ function patchRoomTileFor(l) {
   const room = rooms.find((r) => r.id === l.room_id);
   if (!room) return;
   const roomLights = lights.filter((x) => x.room_id === room.id);
-  // The room card's color dots derive from its lights, so every light event
+  // The room section's color dots derive from its lights, so every light event
   // refreshes them — including in the Favorites view, where the bulk tile is
   // not rendered and only the card chrome exists to update.
   const card = els.grid.querySelector(`.room-card[data-room-id="${cssEscape(room.id)}"]`);
@@ -848,12 +848,12 @@ function renderGrid() {
   // access from that tab.
   const showAllTile = filter === 'all' || (filter === 'favorites' && !!favoritesRaw.all);
   let html = '';
-  // The all-lights tile sits above the room cards, outside any of them —
+  // The all-lights tile sits above the room sections, outside any of them —
   // the global control is deliberately not a room.
   if (showAllTile) html += `<div class="lights-cards-grid"${gridStyleAttr()}>${renderAllLightsTile()}</div>`;
 
   if (filter === 'room') {
-    // Already scoped to one room by the filter itself. The card's header
+    // Already scoped to one room by the filter itself. The section's header
     // repeats the room name, but that is the point: this filter is an
     // explicit navigation into the room, so it always renders expanded and
     // ignores the persisted collapsed state.
@@ -863,7 +863,7 @@ function renderGrid() {
       html += renderRoomCard(room, list, sceneList, { forceExpanded: true });
     }
   } else {
-    // 'all' / 'favorites': one card per room — the room's bulk tile, its
+    // 'all' / 'favorites': one section per room — the room's bulk tile, its
     // lights, and its own scenes, all inside one collapsible surface
     // (entertainment-zone scenes aren't tied to one room and get their own
     // strip at the bottom instead — see renderZoneScenes).
@@ -976,7 +976,7 @@ function renderAllLightsTile() {
         <h3 title="${escapeHtml(HueMuxI18n.t('lights.allLights'))}">${ICONS.lightbulb}<span>${escapeHtml(HueMuxI18n.t('lights.allLights'))}</span></h3>
         <span class="room-dots" title="${escapeHtml(HueMuxI18n.t('lights.roomColors'))}">${roomDotsFor(lights)}</span>
         <div class="light-card-actions">
-          ${hasColor ? `<button type="button" class="icon-btn" data-action="color-all" title="${escapeHtml(HueMuxI18n.t('lights.chooseColorAll'))}">${ICONS.palette}</button>` : ''}
+          ${hasColor ? `<button type="button" class="icon-btn" data-action="color-all" title="${escapeHtml(HueMuxI18n.t('lights.chooseColor'))}">${ICONS.palette}</button>` : ''}
           ${showFavBtn ? `<button type="button" class="icon-btn ${allFav ? 'active' : ''}" data-action="favorite" data-id="all" title="${escapeHtml(HueMuxI18n.t('lights.toggleFavorite'))}">${allFav ? ICONS.star : ICONS.starOutline}</button>` : ''}
           <button type="button" class="icon-btn ${anyOn ? 'active' : ''}" data-action="toggle-all" title="${escapeHtml(HueMuxI18n.t(anyOn ? 'lights.turnAllOff' : 'lights.turnAllOn'))}">${anyOn ? ICONS.powerOn : ICONS.powerOff}</button>
         </div>
@@ -1025,7 +1025,7 @@ function renderRoomTile(room, roomLights) {
         <h3 title="${escapeHtml(HueMuxI18n.t('lights.allInRoom'))}">${ICONS.lightbulb}<span>${escapeHtml(HueMuxI18n.t('lights.allInRoom'))}</span></h3>
         <span class="room-dots" title="${escapeHtml(HueMuxI18n.t('lights.roomColors'))}">${roomDotsFor(roomLights)}</span>
         <div class="light-card-actions">
-          ${hasColor ? `<button type="button" class="icon-btn" data-action="color-room" data-room-id="${escapeHtml(room.id)}" title="${escapeHtml(HueMuxI18n.t('lights.chooseColorAll'))}">${ICONS.palette}</button>` : ''}
+          ${hasColor ? `<button type="button" class="icon-btn" data-action="color-room" data-room-id="${escapeHtml(room.id)}" title="${escapeHtml(HueMuxI18n.t('lights.chooseColor'))}">${ICONS.palette}</button>` : ''}
           ${showFavBtn ? `<button type="button" class="icon-btn ${roomFav ? 'active' : ''}" data-action="favorite" data-id="room:${escapeHtml(room.id)}" title="${escapeHtml(HueMuxI18n.t('lights.toggleFavorite'))}">${roomFav ? ICONS.star : ICONS.starOutline}</button>` : ''}
           <button type="button" class="icon-btn ${anyOn ? 'active' : ''}" data-action="toggle-room" data-room-id="${escapeHtml(room.id)}" data-id="${escapeHtml(room.grouped_light_id)}" title="${escapeHtml(HueMuxI18n.t(anyOn ? 'lights.turnAllOff' : 'lights.turnAllOn'))}">${anyOn ? ICONS.powerOn : ICONS.powerOff}</button>
         </div>
@@ -1034,11 +1034,11 @@ function renderRoomTile(room, roomLights) {
     </div>`;
 }
 
-// The collapsible card every room renders as: a header of pure chrome (icon,
-// name, count, color dots, chevron) around a body holding the room's bulk
-// tile, its light cards, and its own scenes. Bulk controls deliberately stay
-// in the tile inside the body rather than moving to the header — that keeps
-// patchRoomTile/patchRoomTileFor working unchanged, which is what keeps
+// The collapsible section every room renders as: a header of pure chrome
+// (icon, name, count, color dots, chevron) around a body holding the room's
+// bulk tile, its light cards, and its own scenes. Bulk controls deliberately
+// stay in the tile inside the body rather than moving to the header — that
+// keeps patchRoomTile/patchRoomTileFor working unchanged, which is what keeps
 // per-light events O(1) instead of full-grid rebuilds.
 function renderRoomCard(room, roomLights, sceneList, opts) {
   const roomId = room ? room.id : '';
@@ -1742,7 +1742,7 @@ els.grid.addEventListener('click', (e) => {
       for (const l of lights) {
         if (l.room_id === roomId) { l.on = next; patchLightCard(l); }
       }
-      // Refresh the card's color dots too — patchRoomTile covers the
+      // Refresh the room header's color dots too — patchRoomTile covers the
       // tile-present case; this covers a Favorites view with no tile.
       const firstRoomLight = lights.find((l) => l.room_id === roomId);
       if (firstRoomLight) patchRoomTileFor(firstRoomLight);
