@@ -447,7 +447,10 @@
       var resp = await fetch('/api/presets');
       var list = await resp.json();
       var sel = $('#preset-select');
-      sel.innerHTML = '<option value="">-- Load --</option>';
+      // data-i18n on the placeholder so i18n's applyTo re-translates it even
+      // when this list rebuilds before the dictionary has resolved.
+      sel.innerHTML = '<option value="" data-i18n="nodeEditor.loadPlaceholder">' +
+        escHtml(t('nodeEditor.loadPlaceholder', 'Load preset…')) + '</option>';
       list.forEach(function (p) {
         sel.innerHTML += '<option value="' + p.slug + '">' + escHtml(p.name) + (p.builtin ? ' (built-in)' : '') + '</option>';
       });
@@ -459,7 +462,8 @@
       var resp = await fetch('/api/areas');
       var areas = await resp.json();
       var sel = $('#area-select');
-      sel.innerHTML = '<option value="">-- Area --</option>';
+      sel.innerHTML = '<option value="" data-i18n="nodeEditor.areaPlaceholder">' +
+        escHtml(t('nodeEditor.areaPlaceholder', 'Entertainment area…')) + '</option>';
       areas.forEach(function (a) { sel.innerHTML += '<option value="' + a.id + '">' + escHtml(a.name) + '</option>'; });
     } catch (e) { /* not paired yet */ }
   }
@@ -483,7 +487,7 @@
         html += '<span class="card-badge">' + (p.builtin ? 'built-in' : 'user') + '</span>';
         if (isActive) html += ' <span class="card-live">● LIVE</span>';
         html += '</div>';
-        html += '<button class="tweak-btn" data-tweak="' + p.slug + '" title="Tweak">&#x2699;</button>';
+        html += '<button class="tweak-btn" data-tweak="' + p.slug + '" title="Tweak"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 8h9M19 8h1M4 16h3M13 16h7"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg></button>';
         html += '<button class="activate-btn" data-slug="' + p.slug + '">' + (isActive ? 'Stop' : 'Activate') + '</button>';
         html += '</div>';
       });
@@ -590,6 +594,12 @@
   function escHtml(s) {
     if (!s) return '';
     return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function t(key, fallback) {
+    if (typeof HueMuxI18n === 'undefined') return fallback;
+    var s = HueMuxI18n.t(key);
+    return (s && s !== key) ? s : fallback;
   }
 
   async function init() {

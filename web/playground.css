@@ -28,10 +28,8 @@
 
 .eyebrow {
   margin: 0;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  opacity: .6;
+  font-size: 12px;
+  color: var(--ink-muted);
 }
 
 h1 { margin: 2px 0 0; font-size: 20px; }
@@ -40,15 +38,12 @@ h1 { margin: 2px 0 0; font-size: 20px; }
   width: 100%;
   aspect-ratio: 1 / 1;
   margin-top: 10px;
-  background:
-    radial-gradient(circle at 50% 50%, var(--room-glow, rgba(255,255,255,.04)), transparent 70%);
   border: 1px solid var(--line, #2c2c33);
   border-radius: 10px;
   touch-action: pan-x pan-y;
 }
 
 #room .lamp { stroke: rgba(0,0,0,.35); stroke-width: .4; }
-#room .lamp-z { fill: none; stroke: rgba(127,127,127,.5); stroke-width: .3; stroke-dasharray: 1.2 1.2; }
 #room .rank {
   font-size: 4.2px;
   font-weight: 700;
@@ -155,4 +150,4 @@ input[type="range"] { width: 100%; accent-color: #ffb35c; min-height: 32px; }
 #toast.err { background: #7f1d1d; }
 
 .hint-line { color: #d8a657; font-size: 12px; margin: 6px 2px 0; }
-#pg-room { background: transparent; border: none; color: inherit; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .6; }
+#pg-room { background: transparent; border: none; color: var(--ink-muted); font-size: 12px; }

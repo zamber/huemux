@@ -65,7 +65,7 @@
       </label>
       <div id="share-detail" hidden>
         <div class="row">
-          <label for="set-port" class="port-label">Port</label>
+          <label for="set-port" class="port-label" data-i18n="settings.portLabel">Port</label>
           <input type="number" id="set-port" min="1" max="65535" value="7654">
         </div>
         <p id="share-urls" class="hint" data-i18n="settings.shareUrls">Reachable at:</p>
@@ -77,16 +77,15 @@
       </p>
     </section>
     <section class="setting">
-      <label for="set-allowed-hosts">Allowed hosts</label>
+      <label for="set-allowed-hosts" data-i18n="settings.allowedHosts">Allowed hosts</label>
       <div class="row">
         <input type="text" id="set-allowed-hosts" spellcheck="false"
-               placeholder="lights.lan, luna-prime.tail8c20cd.ts.net">
-        <button type="button" id="set-allow-current">Use this host</button>
+               placeholder="lights.local, myhost.ts.net"
+               data-i18n-attr="placeholder:settings.allowedHostsPlaceholder">
+        <button type="button" id="set-allow-current" data-i18n="settings.useThisHost">Use this host</button>
       </div>
-      <p class="hint">
-        Extra hostnames the WebSocket may be opened from. Add the Tailscale or
-        reverse-proxy name you use. This machine's own names and addresses are
-        always allowed. Changes can only be saved from the machine running HueMux.
+      <p class="hint" data-i18n="settings.allowedHostsHint">
+        Comma-separated hostnames that other devices on your network may use to reach this server.
       </p>
     </section>
 

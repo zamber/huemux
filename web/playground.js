@@ -114,11 +114,6 @@
       var y = (l.y === undefined ? 0.5 : l.y) * 100;
       var r = 2.6 + (l.size === undefined ? 1 : l.size) * 3.4;
       var g = document.createElementNS(SVGNS, 'g');
-      var zc = document.createElementNS(SVGNS, 'circle');
-      zc.setAttribute('cx', x); zc.setAttribute('cy', y);
-      zc.setAttribute('r', r + 2.2 + (l.z || 0) * 2);
-      zc.setAttribute('class', 'lamp-z');
-      g.appendChild(zc);
       var c = document.createElementNS(SVGNS, 'circle');
       c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r);
       c.setAttribute('class', 'lamp');
@@ -149,7 +144,11 @@
   function renderStatus() {
     var st = $('status-text'), dot = $('status-dot');
     var v = state.view;
-    if (!v) { st.textContent = '…'; return; }
+    if (!v) {
+      var s = (typeof HueMuxI18n !== 'undefined') ? HueMuxI18n.t('app.loading') : '';
+      st.textContent = (s && s !== 'app.loading') ? s : '…';
+      return;
+    }
 
     if (v.walking) {
       st.textContent = HueMuxI18n.t('playground.walking');
@@ -254,6 +253,9 @@
       refresh().then(function () { startPolling(); });
     });
     if (window.HueMuxI18n && HueMuxI18n.init) HueMuxI18n.applyTo(document);
+    // i18n re-applies data-i18n attributes on language change, which stomps
+    // the live status line — re-render it from state.
+    document.addEventListener('huemux:langchange', function () { renderStatus(); });
   }
 
   if (document.readyState === 'loading') {

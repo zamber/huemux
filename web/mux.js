@@ -37,6 +37,12 @@
     while (node.firstChild) node.removeChild(node.firstChild);
   }
 
+  function t(key, fallback) {
+    if (typeof HueMuxI18n === 'undefined') return fallback;
+    var s = HueMuxI18n.t(key);
+    return (s && s !== key) ? s : fallback;
+  }
+
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
 
   function authHeaders() {
@@ -205,7 +211,6 @@
       var s = byId[id];
       var hex = s && s.on ? s.hex : '#000000';
       lamp.style.background = hex;
-      lamp.style.boxShadow = s && s.on ? '0 0 15px 2px ' + hex : 'none';
       lamp.style.opacity = s && s.on ? String(0.32 + 0.68 * (s.brightness || 0)) : '0.18';
       lamp.classList.toggle('off', !(s && s.on));
     });
@@ -217,7 +222,9 @@
     var running = !!(state.snapshot && state.snapshot.running);
     var dot = els.dot;
     dot.className = 'dot' + (!state.ready ? ' err' : (running ? ' on' : ' ready'));
-    els.statusText.textContent = !state.ready ? 'Not paired' : (running ? 'Live to Salon' : 'Preview only');
+    els.statusText.textContent = !state.ready
+      ? (state.error ? 'Not paired' : t('app.loading', 'Loading…'))
+      : (running ? 'Live to Salon' : 'Preview only');
     els.run.textContent = running ? 'Stop' : 'Start';
     els.run.disabled = !state.ready;
     els.off.disabled = !state.ready;
@@ -650,7 +657,7 @@
       left.appendChild(el('strong', null, o.name));
       left.appendChild(el('small', null, o.desc));
       b.appendChild(left);
-      b.appendChild(el('span', 'go', '＋'));
+      b.appendChild(el('span', 'go', '+'));
       b.onclick = function () {
         var lane = normalizeLane({
           id: uid(), name: o.name, enabled: true,
@@ -776,6 +783,9 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeSheet();
     });
+    // i18n re-applies data-i18n attributes on language change, which stomps
+    // the live status line — re-render it from state.
+    document.addEventListener('huemux:langchange', function () { renderStatus(); });
     document.addEventListener('visibilitychange', function () {
       clearInterval(state.pollTimer);
       state.pollTimer = setInterval(pollOnce, document.hidden ? 700 : 200);
