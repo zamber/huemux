@@ -2,7 +2,7 @@
 
 Type: feature
 Severity: —
-Status: approved
+Status: done
 Date: 2026-12-08
 Links: HX-022, plans/08-ui-smell-guidelines.md
 Plan: plans/08-ui-smell-guidelines.md
@@ -21,4 +21,5 @@ Fix gist smells in web/mux.*, playground.*, node-editor.*, settings.* only; no i
 
 ## Outcome
 
-- (fill in: commit hash, what changed, open questions advanced or closed)
+- commit c22a256
+- make dev + go vet + go test ./... ok; check-i18n 25/25; Playwright :7664 — no eyebrow styling, lamp/dot box-shadow none, no radial backdrop or .lamp-z, placeholders 'Wczytaj preset…'/'Obszar rozrywki…' in pl, settings fully translated with neutral placeholder (no tail8c20cd anywhere), mux Start still inverts, zero console errors; orchestrator final pass re-verified on :7654
