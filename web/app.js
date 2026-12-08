@@ -210,7 +210,29 @@ const AREA_TYPE_KEYS = {
   other: 'sync.configTypeOther',
 };
 
+// HueMuxI18n.init() (started by the inline script in sync.html) dispatches
+// huemux:langchange once the dictionary has actually loaded. Until then t()
+// returns the raw key path, so an area <option> rendered now would paint
+// "sync.configTypeScreen · sync.status.channels" into the select. The first
+// loadAreas therefore waits for that event instead of racing the fetch; the
+// probe covers the case where the dispatch already fired before this script
+// parsed (init's fetches are network-bound, this file is not).
+let i18nReadyPromise = null;
+function whenI18nReady() {
+  if (!i18nReadyPromise) {
+    i18nReadyPromise = new Promise((resolve) => {
+      if (typeof HueMuxI18n !== 'undefined' && HueMuxI18n.t('sync.noAreasFound') !== 'sync.noAreasFound') {
+        resolve();
+        return;
+      }
+      document.addEventListener('huemux:langchange', () => resolve(), { once: true });
+    });
+  }
+  return i18nReadyPromise;
+}
+
 async function loadAreas() {
+  await whenI18nReady();
   const resp = await authFetch('/api/areas');
   const areas = await resp.json();
   els.areaSelect.innerHTML = '';
@@ -804,8 +826,8 @@ function renderStatus(s) {
   const t = HueMuxI18n.t;
   els.liveBadge.hidden = !s.snapshot.StreamActive;
   const rows = [
-    [t('sync.status.bridge'), `${s.snapshot.BridgeIP} ${t(s.snapshot.BridgeConnected ? 'sync.status.connected' : 'sync.status.disconnected')} · ${t('sync.status.handshake', { ms: s.snapshot.HandshakeMS })}`],
-    [t('sync.status.area'), `${s.snapshot.AreaName || '—'} ${s.snapshot.AreaType || ''} · ${t('sync.status.channels', { n: s.snapshot.ChannelCount })}`],
+    [t('sync.status.bridge'), `${t(s.snapshot.BridgeConnected ? 'sync.status.connected' : 'sync.status.disconnected')} · ${t('sync.status.handshake', { ms: s.snapshot.HandshakeMS })}`],
+    [t('sync.status.area'), `${s.snapshot.AreaName || '—'} ${t(AREA_TYPE_KEYS[String(s.snapshot.AreaType || '').toLowerCase()] || 'sync.configTypeOther')} · ${t('sync.status.channels', { n: s.snapshot.ChannelCount })}`],
     [t('sync.status.stream'), `${t(s.snapshot.StreamActive ? 'sync.status.streamActive' : 'sync.status.streamStopped')} · ${t('sync.status.hzOut', { hz: s.snapshot.OutputHz })} · ${t('sync.status.sent', { n: s.snapshot.Sent })}`],
     [t('sync.status.capture'), `${t('sync.status.clients', { n: s.snapshot.CaptureClients })} · ${t('sync.status.fpsIn', { fps: s.snapshot.InboundFPS.toFixed(1) })} · ${s.snapshot.CaptureW}x${s.snapshot.CaptureH} → ${s.snapshot.GridW}x${s.snapshot.GridH}`],
   ];

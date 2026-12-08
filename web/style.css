@@ -29,7 +29,7 @@ section {
 }
 #status-panel, #controls-panel { grid-column: span 1; }
 
-h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin: 1rem 0 0.5rem; }
+h2 { font-size: 0.85rem; color: var(--ink-muted); margin: 1rem 0 0.5rem; font-weight: 600; }
 h2:first-child { margin-top: 0; }
 h3 { font-size: 0.8rem; color: var(--ink-muted); margin: 0.8rem 0 0.3rem; font-weight: 600; }
 
@@ -80,11 +80,13 @@ huemux-pairing { grid-column: 1 / -1; }
 #area-select { width: auto; min-width: 260px; }
 .warning { width: 100%; color: var(--warning); margin: 0.4rem 0 0; }
 
+/* Connected is the normal, perpetual state and shows nothing — shared/
+   theme.css hides .dot.ok — so only the non-default states get a dot:
+   .dot (disconnected) and .dot.warn below. */
 .dot {
   width: 10px; height: 10px; border-radius: 50%; background: var(--danger);
   display: inline-block; margin-inline-start: auto;
 }
-.dot.ok { background: var(--success); }
 .dot.warn { background: var(--warning); }
 
 #preview-panel { grid-column: 1 / -1; text-align: center; }
@@ -93,15 +95,15 @@ huemux-pairing { grid-column: 1 / -1; }
   display: block; width: 100%; aspect-ratio: 16/9; background: #000;
   border-radius: 6px; cursor: pointer;
 }
+/* Static pill: it is only unhidden while a stream is actually in flight,
+   so the in-flight state needs no infinite pulse to announce itself. */
 .live-badge {
   position: absolute; top: 10px; left: 10px;
   background: var(--danger); color: #fff;
   padding: 0.2rem 0.65rem; border-radius: 999px;
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;
-  animation: live-pulse 1.6s ease-in-out infinite;
+  font-size: 0.7rem; font-weight: 700;
   pointer-events: none;
 }
-@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 .hint { color: var(--ink-muted); font-size: 0.8rem; margin: 0.4rem 0; }
 
 .scenes-details { text-align: start; margin-top: 0.8rem; }

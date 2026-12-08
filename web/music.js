@@ -23,6 +23,9 @@
     preset: document.getElementById('music-preset'),
     source: document.getElementById('music-source'),
   };
+  // Pages that load this module for its capture transport only (node-editor)
+  // have none of the music DOM; every helper below then no-ops on the panel.
+  const hasPanel = !!(musicEls.status && musicEls.spectrum && musicEls.preset && musicEls.source);
 
   // Built-in presets, keyed by the slug the server knows (engine
   // ActivateMusic). Slugs are stable; labels are translated.
@@ -58,22 +61,20 @@
     return !!(window.HueMuxNative && typeof window.HueMuxNative.startCapture === 'function');
   }
 
-  // i18n's init() fetches the locale file asynchronously, so the very first
-  // render of this module can land before the strings exist and t() returns
-  // the raw key path. Self-heal: re-render briefly until the file is loaded.
-  // (i18n.js only dispatches huemux:langchange on an actual change, never on
-  // the initial load.)
-  let retryTimer = null;
-  let retryCount = 0;
-  const t = (key, vars) => {
-    const out = (typeof HueMuxI18n !== 'undefined' ? HueMuxI18n.t(key, vars) : key);
-    if (out === key && retryCount < 20) {
-      retryCount++;
-      clearTimeout(retryTimer);
-      retryTimer = setTimeout(render, 100);
+  // i18n's init() fetches the locale file asynchronously and then dispatches
+  // huemux:langchange (HX-023), which re-renders below — so until the
+  // dictionary lands, t() returns the raw key path. The first render of this
+  // module waits for that event rather than painting raw keys into the
+  // preset <option>s; the probe covers the case where the dispatch already
+  // fired before this script parsed.
+  const i18nReady = new Promise((resolve) => {
+    if (typeof HueMuxI18n !== 'undefined' && HueMuxI18n.t('music.idle') !== 'music.idle') {
+      resolve();
+      return;
     }
-    return out;
-  };
+    document.addEventListener('huemux:langchange', () => resolve(), { once: true });
+  });
+  const t = (key, vars) => (typeof HueMuxI18n !== 'undefined' ? HueMuxI18n.t(key, vars) : key);
 
   function bandEdgesFor(nBins) {
     // Geometric spacing: ~constant octave width. Linear bands would give
@@ -128,7 +129,7 @@
   // captured by the native projection alongside the screen; the music
   // module adopts it from the status push (see onStatus).
   async function startCapture() {
-    const track = await acquireAudioTrack(musicEls.source.value);
+    const track = await acquireAudioTrack(musicEls.source ? musicEls.source.value : 'mic');
     stream = new MediaStream([track]);
 
     // A source ending on its own (mic unplugged, permission revoked, the
@@ -152,7 +153,7 @@
 
     tickTimer = setInterval(tick, TICK_MS);
     running = true;
-    musicEls.spectrum.hidden = false;
+    if (musicEls.spectrum) musicEls.spectrum.hidden = false;
     requestAnimationFrame(drawPreview);
     render();
   }
@@ -172,7 +173,7 @@
     if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
     if (stream) { stream.getTracks().forEach((tr) => tr.stop()); stream = null; }
     analyser = null;
-    musicEls.spectrum.hidden = true;
+    if (musicEls.spectrum) musicEls.spectrum.hidden = true;
     render();
   }
 
@@ -214,7 +215,7 @@
   // immediate, honest "is there signal" answer. All bars in ink: contrast
   // carries meaning, colour does not (AGENTS.md UX rules).
   function drawPreview() {
-    if (!running) return;
+    if (!running || !musicEls.spectrum) return;
     const ctx = musicEls.spectrum.getContext('2d');
     const w = musicEls.spectrum.width, h = musicEls.spectrum.height;
     ctx.clearRect(0, 0, w, h);
@@ -239,6 +240,7 @@
   }
 
   function renderPresetOptions() {
+    if (!musicEls.preset) return;
     const value = musicEls.preset.value;
     musicEls.preset.innerHTML = '';
     for (const p of PRESETS) {
@@ -251,6 +253,7 @@
   }
 
   function render() {
+    if (!hasPanel) return;
     // The source is fixed for the duration of a capture: swapping the
     // input under a live analyser would need a teardown/rebuild dance for
     // no benefit — stop and restart instead.
@@ -260,9 +263,11 @@
       : t('music.idle');
   }
 
-  musicEls.preset.addEventListener('change', () => {
-    if (control) control({ type: 'music_preset', preset: musicEls.preset.value });
-  });
+  if (musicEls.preset) {
+    musicEls.preset.addEventListener('change', () => {
+      if (control) control({ type: 'music_preset', preset: musicEls.preset.value });
+    });
+  }
 
   document.addEventListener('huemux:langchange', () => {
     renderPresetOptions();
@@ -281,15 +286,17 @@
       // rides the native bridge's MediaProjection audio capture instead.
       // Only when neither exists is the option greyed out.
       const hasDisplay = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
-      if (!hasDisplay && !nativeAudioAvailable()) {
+      if (musicEls.source && !hasDisplay && !nativeAudioAvailable()) {
         const opt = musicEls.source.querySelector('option[value="internal"]');
         if (opt) {
           opt.disabled = true;
           opt.title = t('music.sourceUnavailable');
         }
       }
-      renderPresetOptions();
-      render();
+      i18nReady.then(() => {
+        renderPresetOptions();
+        render();
+      });
     },
     // startCapture begins audio capture using the currently selected source
     // (mic or internal). Exposed so app.js can start music capture as part
@@ -307,9 +314,11 @@
     // and frame count from Go's analysis.
     onStatus(msg) {
       if (!msg) return;
-      musicEls.preset.disabled = !msg.paired;
-      const slug = msg.snapshot ? msg.snapshot.MusicPreset : '';
-      if (musicEls.preset.value !== (slug || '')) musicEls.preset.value = slug || '';
+      if (musicEls.preset) {
+        musicEls.preset.disabled = !msg.paired;
+        const slug = msg.snapshot ? msg.snapshot.MusicPreset : '';
+        if (musicEls.preset.value !== (slug || '')) musicEls.preset.value = slug || '';
+      }
       // Native internal audio: adopt the stream when frames are flowing and
       // we are not already capturing (covers fresh start, WebView reload
       // mid-capture, and a mid-session mode switch to an audio mode).
@@ -318,7 +327,7 @@
         running = true;
         frameCount = msg.music.frames;
         statusFft = msg.music.fft;
-        musicEls.spectrum.hidden = false;
+        if (musicEls.spectrum) musicEls.spectrum.hidden = false;
         requestAnimationFrame(drawPreview);
       }
       if (nativeAudio && msg.music) {
@@ -349,6 +358,8 @@
     },
   };
 
-  renderPresetOptions();
-  render();
+  i18nReady.then(() => {
+    renderPresetOptions();
+    render();
+  });
 })();
