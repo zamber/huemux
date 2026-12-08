@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Огни",
@@ -13,8 +17,8 @@
     "titleSystem": "Тема: система (нажмите, чтобы изменить)",
     "titleLight": "Тема: светлая (нажмите, чтобы изменить)",
     "titleDark": "Тема: тёмная (нажмите, чтобы изменить)",
-    "titleEffectsOn": "Визуальные эффекты: включены — нажмите для более простого и быстрого вида",
-    "titleEffectsOff": "Визуальные эффекты: отключены — нажмите, чтобы вернуть градиенты и тени"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Сопряжение с мостом Hue",
@@ -208,13 +212,18 @@
     "saving": "Сохранение…",
     "language": "Язык",
     "languageSystem": "Система",
-    "languageHint": "\"Система\" следует параметру устройства. Переводы кроме английского созданы автоматически — исправления приветствуются в системе отслеживания задач.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Направление текста",
     "directionAuto": "Следовать языку",
     "directionLtr": "Слева направо",
     "directionRtl": "Справа налево",
     "directionHint": "Обычно следует языку — только арабский пишется справа налево. Принудительный выбор служит для проверки зеркального макета без необходимости читать принадлежащий ему язык.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 столбца",
     "columnsHint": "Сколько карточек ламп помещается в ряд. На очень маленьких телефонах остаётся один столбец.",
     "columnsAuto": "Авто (по ширине экрана)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Lights",
@@ -13,8 +17,8 @@
     "titleSystem": "Theme: system (click to change)",
     "titleLight": "Theme: light (click to change)",
     "titleDark": "Theme: dark (click to change)",
-    "titleEffectsOn": "Visual effects: on — click for the simpler, faster look",
-    "titleEffectsOff": "Visual effects: off — click to bring back gradients and shadows"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Pair with your Hue bridge",
@@ -179,6 +183,11 @@
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "auth": "Authentication",
     "authHint": "4 memorable words or any password. Connections from this machine are never asked for it.",
     "tokenPlaceholder": "e.g. otter.beacon.willow.cougar",
@@ -213,7 +222,7 @@
     "saving": "Saving…",
     "language": "Language",
     "languageSystem": "System",
-    "languageHint": "\"System\" follows your device. Translations other than English are machine generated — corrections are welcome on the issue tracker.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Text direction",
     "directionAuto": "Follow the language",
     "directionLtr": "Left to right",
@@ -226,6 +235,10 @@
     "columnsFour": "4 columns",
     "columnsAuto": "Auto (by screen width)",
     "columnsHint": "How many light cards fit in a row. Very small phones keep one column."
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

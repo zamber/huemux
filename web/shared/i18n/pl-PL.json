@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Ładowanie…"
+  },
+  "header": {
+    "logout": "Wyloguj się"
   },
   "nav": {
     "lights": "Światła",
@@ -13,8 +17,8 @@
     "titleSystem": "Motyw: systemowy (kliknij, aby zmienić)",
     "titleLight": "Motyw: jasny (kliknij, aby zmienić)",
     "titleDark": "Motyw: ciemny (kliknij, aby zmienić)",
-    "titleEffectsOn": "Efekty wizualne: włączone — kliknij, aby uprościć i przyspieszyć",
-    "titleEffectsOff": "Efekty wizualne: wyłączone — kliknij, aby przywrócić gradienty i cienie"
+    "titleEffectsOn": "Efekty wizualne: włączone — kliknij, aby wyłączyć",
+    "titleEffectsOff": "Efekty wizualne: wyłączone — kliknij, aby włączyć"
   },
   "pairing": {
     "heading": "Połącz z mostkiem Hue",
@@ -208,7 +212,7 @@
     "saving": "Zapisywanie…",
     "language": "Język",
     "languageSystem": "Systemowy",
-    "languageHint": "„Systemowy” podąża za ustawieniem urządzenia. Tłumaczenia inne niż angielskie są maszynowe — poprawki mile widziane w systemie zgłoszeń.",
+    "languageHint": "„System” podąża za ustawieniem urządzenia.",
     "direction": "Kierunek tekstu",
     "directionAuto": "Zgodnie z językiem",
     "directionLtr": "Od lewej do prawej",
@@ -222,10 +226,19 @@
     "columnsAuto": "Automatycznie (wg szerokości ekranu)",
     "columnsHint": "Ile kart lampek mieści się w rzędzie. Bardzo małe telefony zachowują jedną kolumnę.",
     "copied": "Copied.",
+    "allowedHosts": "Dozwolone hosty",
+    "useThisHost": "Użyj tego hosta",
+    "allowedHostsHint": "Nazwy hostów rozdzielone przecinkami, z których inne urządzenia w sieci mogą łączyć się z tym serwerem.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
     "tokenSave": "Save token"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Wczytaj preset…",
+    "areaPlaceholder": "Obszar rozrywki…"
   },
   "auth": {
     "heading": "Enter your access token",

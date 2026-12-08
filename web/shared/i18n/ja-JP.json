@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "ライト",
@@ -13,8 +17,8 @@
     "titleSystem": "テーマ: システム (クリックして変更)",
     "titleLight": "テーマ: ライト (クリックして変更)",
     "titleDark": "テーマ: ダーク (クリックして変更)",
-    "titleEffectsOn": "ビジュアルエフェクト: オン — シンプルで高速な表示にするにはクリック",
-    "titleEffectsOff": "ビジュアルエフェクト: オフ — グラデーションと影を戻すにはクリック"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Hueブリッジとペアリング",
@@ -208,13 +212,18 @@
     "saving": "保存中…",
     "language": "言語",
     "languageSystem": "システム",
-    "languageHint": "\"システム\" はデバイス設定に従います。英語以外の翻訳は機械翻訳です — 修正は問題トラッカーで歓迎します。",
+    "languageHint": "\"System\" follows your device.",
     "direction": "テキスト方向",
     "directionAuto": "言語に従う",
     "directionLtr": "左から右",
     "directionRtl": "右から左",
     "directionHint": "通常は言語に従います — アラビア語のみ右から左です。強制することで言語を読むことなくミラーレイアウトが正しいことを確認するためのものです。",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4列",
     "columnsHint": "1行に並ぶライトカードの数。とても小さいスマートフォンでは1列のままです。",
     "columnsAuto": "自動（画面幅に応じて）"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

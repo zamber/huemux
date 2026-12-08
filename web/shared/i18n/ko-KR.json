@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "조명",
@@ -13,8 +17,8 @@
     "titleSystem": "테마: 시스템 (클릭하여 변경)",
     "titleLight": "테마: 라이트 (클릭하여 변경)",
     "titleDark": "테마: 다크 (클릭하여 변경)",
-    "titleEffectsOn": "시각 효과: 켜짐 — 더 간단하고 빠른 표시를 원하면 클릭",
-    "titleEffectsOff": "시각 효과: 꺼짐 — 그래디언트와 그림자를 복원하려면 클릭"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Hue 브리지와 페어링",
@@ -208,13 +212,18 @@
     "saving": "저장 중…",
     "language": "언어",
     "languageSystem": "시스템",
-    "languageHint": "\"시스템\"은 기기 설정을 따릅니다. 영어 외의 번역은 기계 번역입니다 — 수정은 이슈 트래커에서 환영합니다.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "텍스트 방향",
     "directionAuto": "언어를 따름",
     "directionLtr": "왼쪽에서 오른쪽",
     "directionRtl": "오른쪽에서 왼쪽",
     "directionHint": "일반적으로 언어를 따릅니다 — 아랍어만 오른쪽에서 왼쪽입니다. 강제 설정은 언어를 읽지 않고 미러 레이아웃이 올바른지 확인하기 위한 것입니다.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4열",
     "columnsHint": "한 줄에 들어가는 조명 카드 수입니다. 아주 작은 휴대폰은 한 열을 유지합니다.",
     "columnsAuto": "자동(화면 너비에 따라)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

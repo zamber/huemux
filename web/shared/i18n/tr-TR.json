@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Işıklar",
@@ -13,8 +17,8 @@
     "titleSystem": "Tema: sistem (değiştirmek için tıklayın)",
     "titleLight": "Tema: açık (değiştirmek için tıklayın)",
     "titleDark": "Tema: koyu (değiştirmek için tıklayın)",
-    "titleEffectsOn": "Görsel efektler: açık — daha basit ve hızlı görünüş için tıklayın",
-    "titleEffectsOff": "Görsel efektler: kapalı — gradyanları ve gölgeleri geri getirmek için tıklayın"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Hue köprüsü ile eşleştirin",
@@ -208,13 +212,18 @@
     "saving": "Kaydediliyor…",
     "language": "Dil",
     "languageSystem": "Sistem",
-    "languageHint": "\"Sistem\" cihazınızı izler. İngilizce dışı çeviriler makine tarafından oluşturulur — düzeltmeler sorun izleyicide hoş karşılanır.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Metin yönü",
     "directionAuto": "Dili izle",
     "directionLtr": "Soldan sağa",
     "directionRtl": "Sağdan sola",
     "directionHint": "Normalde dili izler — yalnızca Arapça sağdan sola yazılır. Bunu zorlamak, aynı dili okumak zorunda kalmadan yansıtılmış düzenin doğru olup olmadığını kontrol etmek içindir.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 sütun",
     "columnsHint": "Bir satıra kaç ışık kartı sığar. Çok küçük telefonlar tek sütun tutar.",
     "columnsAuto": "Otomatik (ekran genişliğine göre)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

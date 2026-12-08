@@ -231,32 +231,16 @@ p, pre, code, .hint, .warning, #diag-text {
   user-select: text;
 }
 
-/* Radial/blurred tint used behind a light's card, colored per-light via an
-   inline custom property at render time. Shared here rather than duplicated
-   between lights.html (per-light cards) and sync.html (zone preview cards). */
-.light-card-gradient {
-  position: absolute;
-  inset: 0;
-  opacity: 0.32;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(50px);
-}
-
-/* A 50px blur is composited per card, and a phone showing a dozen light cards
-   pays it a dozen times — enough to cost frames while scrolling on mid-range
-   hardware. The gradient is decoration, so soften the cost rather than the
-   look: a smaller radius is visually near-identical at phone card sizes. */
-@media (pointer: coarse) {
-  .light-card-gradient { filter: blur(24px); }
-}
+/* The per-light blurred colour wash (.light-card-gradient) is gone: it was
+   pure ambience — a 50px blur composited per card, paid again on every grid
+   rebuild while scrolling on a phone — and the light's colour is already
+   carried by the tinted left border + colour swatch, which is all the simple
+   theme ever kept. lights.js and the sync zone cards still create the div;
+   display:none in this one place makes it inert, so no per-page stylesheet
+   has to know. */
+.light-card-gradient { display: none; }
 .light-card { position: relative; }
 .light-card > *:not(.light-card-gradient) { position: relative; z-index: 1; }
-/* The wash is the light's colour, not a hover state: it no longer brightens
-   under the pointer, because a tap leaves :hover stuck on a phone and the
-   card then sat there glowing brighter than every other one. */
-.light-card.off .light-card-gradient { opacity: 0.12; }
 
 /* Themed for every range slider in the app, not just lights.html's cards —
    a bare <input type=range> with no class (sync.html's Reactivity/
@@ -412,28 +396,29 @@ input[type=checkbox], input[type=radio] {
 .scenes-room-group { margin-bottom: 0.7rem; }
 .scenes-room-group:last-child { margin-bottom: 0; }
 .scenes-room-header {
-  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: 0.72rem;
   color: var(--ink-muted); margin: 0 0 0.35rem; font-weight: 600;
 }
 
+/* Connection dot: connected is the normal, perpetual state, so it shows
+   nothing — only non-default states (warn/disconnected) get a dot. The .dot
+   base rules live in the per-page stylesheets (style.css/lights.css); this
+   higher-specificity rule in the shared stylesheet wins by cascade. */
+.dot.ok { display: none; }
+
 /* ── Simple variants ──────────────────────────────────────────────────────
    html[data-simple] keeps the palette and every accent colour, and removes
-   the decoration that costs the most to composite. Measured on a 1280x800
-   Android panel, a full grid rebuild ran ~325ms with nine blurred gradient
-   layers on screen; those layers are re-rasterised on every rebuild and are
-   purely ambience.
+   the decoration that costs the most to composite (shadows, transitions on
+   frequently-rebuilt nodes). The blurred per-card gradient wash is gone in
+   every mode now — see .light-card-gradient above.
 
    Deliberately a separate attribute from data-theme, so light/dark palettes
    and "how decorated" stay independent — no palette rule below needs to know
    this exists. See ARCHITECTURE.md. */
 
-/* The per-light colour is the one thing that must survive: it is information,
-   not decoration. It moves from a blurred wash to a tinted border and a small
-   solid swatch, which cost essentially nothing to paint. */
-html[data-simple] .light-card-gradient {
-  filter: none;
-  opacity: 0;
-}
+/* The per-light colour is the one thing that must survive in every mode: it
+   is information, not decoration. It lives on the tinted left border and the
+   small solid swatch, which cost essentially nothing to paint. */
 html[data-simple] .light-card {
   transition: none;
 }
@@ -448,7 +433,6 @@ html[data-simple] huemux-pairing .bridge-card {
 /* Transitions on frequently-rebuilt nodes serve no purpose when the node is
    destroyed and recreated on every update anyway. */
 html[data-simple] .light-card,
-html[data-simple] .light-card-gradient,
 html[data-simple] .scene-chip,
 html[data-simple] .icon-btn {
   transition: none;

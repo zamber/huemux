@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "الأضواء",
@@ -13,8 +17,8 @@
     "titleSystem": "المظهر: النظام (انقر للتغيير)",
     "titleLight": "المظهر: فاتح (انقر للتغيير)",
     "titleDark": "المظهر: داكن (انقر للتغيير)",
-    "titleEffectsOn": "المؤثرات البصرية: مفعلة — انقر للحصول على مظهر أبسط وأسرع",
-    "titleEffectsOff": "المؤثرات البصرية: معطلة — انقر لاستعادة التدرجات والظلال"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "الاتصال بجسر Hue",
@@ -208,13 +212,18 @@
     "saving": "جاري الحفظ…",
     "language": "اللغة",
     "languageSystem": "النظام",
-    "languageHint": "\"النظام\" يتبع جهازك. الترجمات غير الإنجليزية يتم إنشاؤها تلقائيا — التصحيحات مرحب بها في نظام تتبع المشاكل.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "اتجاه النص",
     "directionAuto": "اتبع اللغة",
     "directionLtr": "من اليسار إلى اليمين",
     "directionRtl": "من اليمين إلى اليسار",
     "directionHint": "عادة يتبع اللغة — العربية فقط من اليمين إلى اليسار. فرضه لفحص التخطيط المعكوس دون الحاجة إلى قراءة اللغة المرتبطة به.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 أعمدة",
     "columnsHint": "عدد بطاقات الأضواء في الصف الواحد. الهواتف الصغيرة جدًا تحتفظ بعمود واحد.",
     "columnsAuto": "تلقائي (حسب عرض الشاشة)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

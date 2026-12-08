@@ -1,3 +1,14 @@
+// Inline SVG icons for the header buttons — no emoji in controls. One stroke
+// weight, stroke="currentColor", sized by ".ls-icon-btn svg" in header.css
+// (16px, same as .scene-chip-star svg).
+const LS_ICONS = {
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  sparkles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4l1.6 4.6 4.6 1.4-4.6 1.4L11 16l-1.6-4.6L4.8 10l4.6-1.4z"/><path d="M18 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>',
+  half: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor" stroke="none"/></svg>',
+};
+
 // <huemux-header active="lights|sync"> — shared nav + theme/language
 // toggles. Light DOM (no shadow root) on purpose: it needs theme.css's
 // custom properties and the page's own stylesheet to cascade in, and this
@@ -74,9 +85,9 @@ class HueMuxHeader extends HTMLElement {
         '</a>' +
         '<nav class="ls-nav"></nav>' +
         '<div class="ls-header-actions">' +
-          '<button type="button" id="ls-logout-btn" class="ls-icon-btn" hidden title="Log out" aria-label="Log out">🔒</button>' +
+          '<button type="button" id="ls-logout-btn" class="ls-icon-btn" hidden title="Log out" aria-label="Log out" data-i18n-attr="title:header.logout,aria-label:header.logout">' + LS_ICONS.lock + '</button>' +
           '<button type="button" id="ls-theme-btn" class="ls-icon-btn"></button>' +
-          '<button type="button" id="ls-simple-btn" class="ls-icon-btn">✨</button>' +
+          '<button type="button" id="ls-simple-btn" class="ls-icon-btn">' + LS_ICONS.sparkles + '</button>' +
         '</div>' +
       '</div>';
 
@@ -163,10 +174,10 @@ class HueMuxHeader extends HTMLElement {
     const has = typeof HueMuxTheme !== 'undefined';
     const choice = has ? HueMuxTheme.palette() : 'system';
     // Three palettes, three shapes that cannot be confused at 16px: a sun, a
-    // moon, and a half-lit moon for "whatever the system says". The previous
+    // moon, and a half-lit circle for "whatever the system says". The previous
     // five-icon cycle distinguished states by a crescent's thickness, which is
     // not a distinction anyone can make on a phone.
-    const icons = { system: '🌓', light: '☀️', dark: '🌙' };
+    const icons = { system: LS_ICONS.half, light: LS_ICONS.sun, dark: LS_ICONS.moon };
     const titleKeys = {
       system: 'theme.titleSystem', light: 'theme.titleLight', dark: 'theme.titleDark',
     };
@@ -178,7 +189,7 @@ class HueMuxHeader extends HTMLElement {
       this._brandMark.src = dark ? '/shared/icon-mark.svg' : '/shared/icon-mark-light.svg';
     }
 
-    this._themeBtn.textContent = icons[choice] || icons.system;
+    this._themeBtn.innerHTML = icons[choice] || icons.system;
     const title = HueMuxI18n.t(titleKeys[choice] || titleKeys.system);
     this._themeBtn.setAttribute('title', title);
     this._themeBtn.setAttribute('aria-label', title);

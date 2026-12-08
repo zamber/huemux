@@ -224,6 +224,14 @@ const HueMuxI18n = (() => {
     document.documentElement.setAttribute('lang', lang);
     applyDir();
     applyTo(document);
+    // Dynamic strings set from JS (header button titles, shell document.title,
+    // area <option>s) are rendered before the dictionary resolves, since the
+    // elements upgrade as their scripts load and init() only runs after. Tell
+    // the listeners the dictionary is ready so they re-render — without this
+    // they stick as raw key paths.
+    document.dispatchEvent(new CustomEvent('huemux:langchange', {
+      detail: { lang, choice: current() || 'system' },
+    }));
   }
 
   // Cross-frame sync for the app.html shell — each page runs in its own iframe

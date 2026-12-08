@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Lys",
@@ -13,8 +17,8 @@
     "titleSystem": "Tema: system (klik for at ændre)",
     "titleLight": "Tema: lyst (klik for at ændre)",
     "titleDark": "Tema: mørkt (klik for at ændre)",
-    "titleEffectsOn": "Visuelle effekter: til — klik for enklere, hurtigere udseende",
-    "titleEffectsOff": "Visuelle effekter: fra — klik for at gendanne gradienter og skygger"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Par med din Hue-bro",
@@ -208,13 +212,18 @@
     "saving": "Gemmer…",
     "language": "Sprog",
     "languageSystem": "System",
-    "languageHint": "\"System\" følger din enhed. Oversættelser andre end engelsk er maskinelt genererede — rettelser er velkomne på problemtrackeren.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Tekstretning",
     "directionAuto": "Følg sproget",
     "directionLtr": "Venstre til højre",
     "directionRtl": "Højre til venstre",
     "directionHint": "Følger normalt sproget — kun arabisk er højre til venstre. At tvinge det er for at kontrollere, at det spejlede layout er korrekt uden at skulle læse sproget, det tilhører.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 søjler",
     "columnsHint": "Hvor mange lyskort der er i en række. Meget små telefoner beholder én søjle.",
     "columnsAuto": "Auto (efter skærmbredde)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Luces",
@@ -13,8 +17,8 @@
     "titleSystem": "Tema: del sistema (haz clic para cambiar)",
     "titleLight": "Tema: claro (haz clic para cambiar)",
     "titleDark": "Tema: oscuro (haz clic para cambiar)",
-    "titleEffectsOn": "Efectos visuales: activados — haz clic para una interfaz más simple y rápida",
-    "titleEffectsOff": "Efectos visuales: desactivados — haz clic para recuperar degradados y sombras"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Empareja con tu puente Hue",
@@ -208,13 +212,18 @@
     "saving": "Guardando…",
     "language": "Idioma",
     "languageSystem": "Del sistema",
-    "languageHint": "«Del sistema» sigue tu dispositivo. Las traducciones que no sean inglés están generadas por máquina — las correcciones son bienvenidas en el rastreador de problemas.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Dirección del texto",
     "directionAuto": "Según el idioma",
     "directionLtr": "De izquierda a derecha",
     "directionRtl": "De derecha a izquierda",
     "directionHint": "Normalmente sigue al idioma — solo el árabe va de derecha a izquierda. Forzarlo es para comprobar que el diseño reflejado es correcto sin tener que leer el idioma al que pertenece.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 columnas",
     "columnsHint": "Cuántas tarjetas de luces caben en una fila. Los teléfonos muy pequeños mantienen una columna.",
     "columnsAuto": "Automático (según el ancho de pantalla)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

@@ -43,7 +43,7 @@
      each one opens its own WebSocket the moment it loads, so a frame for a
      tab the profile disabled would be a second connection to a page nobody
      can reach. -->
-<div class="shell-frames" id="shell-frames"></div>
+<div class="shell-frames" id="shell-frames"><p class="shell-loading" data-i18n="app.loading">Loading…</p></div>
 
 <script src="/shared/theme.js"></script>
 <script src="/shared/scrollbars.js"></script>
@@ -65,6 +65,9 @@
   Promise.all([HueMuxI18n.init(), HueMuxFeatures.load()]).then(function (r) {
     var f = r[1];
     var host = document.getElementById('shell-frames');
+    // The loading note is only for the moment before the first frame exists.
+    var loading = host.querySelector('.shell-loading');
+    if (loading) loading.remove();
 
     function addFrame(id, src, title) {
       var el = document.createElement('iframe');

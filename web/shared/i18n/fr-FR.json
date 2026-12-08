@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Lumières",
@@ -13,8 +17,8 @@
     "titleSystem": "Thème : système (cliquez pour changer)",
     "titleLight": "Thème : clair (cliquez pour changer)",
     "titleDark": "Thème : sombre (cliquez pour changer)",
-    "titleEffectsOn": "Effets visuels : activés — cliquez pour une apparence plus simple et rapide",
-    "titleEffectsOff": "Effets visuels : désactivés — cliquez pour restaurer les dégradés et ombres"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Appairer avec votre pont Hue",
@@ -208,13 +212,18 @@
     "saving": "Enregistrement…",
     "language": "Langue",
     "languageSystem": "Système",
-    "languageHint": "« Système » suit votre appareil. Les traductions autres que l'anglais sont générées automatiquement — les corrections sont bienvenues sur le suivi des problèmes.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Sens du texte",
     "directionAuto": "Suivre la langue",
     "directionLtr": "De gauche à droite",
     "directionRtl": "De droite à gauche",
     "directionHint": "Suit normalement la langue — seul l'arabe s'écrit de droite à gauche. La forcer sert à vérifier que la mise en page en miroir est correcte sans avoir à lire la langue à laquelle elle appartient.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 colonnes",
     "columnsHint": "Nombre de cartes de lampes par rangée. Les très petits téléphones gardent une colonne.",
     "columnsAuto": "Automatique (selon la largeur d'écran)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

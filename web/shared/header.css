@@ -75,6 +75,13 @@ huemux-header { display: block; }
    be told apart from the first at 16px. */
 .ls-icon-btn.off { opacity: 0.32; }
 
+/* Header button icons are inline SVGs (LS_ICONS in header.js): one stroke
+   weight, stroke="currentColor", sized like .scene-chip-star svg. */
+.ls-icon-btn svg { width: 16px; height: 16px; display: block; }
+@media (pointer: coarse) {
+  .ls-icon-btn svg { width: 18px; height: 18px; }
+}
+
 @media (max-width: 480px) {
   .ls-header-inner { padding: 0.6rem 0.8rem; gap: 0.6rem; }
   .ls-nav a { padding: 0.35rem 0.6rem; font-size: 0.85rem; }

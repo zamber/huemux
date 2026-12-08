@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Ljus",
@@ -13,8 +17,8 @@
     "titleSystem": "Tema: system (klicka för att ändra)",
     "titleLight": "Tema: ljust (klicka för att ändra)",
     "titleDark": "Tema: mörkt (klicka för att ändra)",
-    "titleEffectsOn": "Visuella effekter: på — klicka för enklare, snabbare utseende",
-    "titleEffectsOff": "Visuella effekter: av — klicka för att återställa gradienter och skuggor"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Para med din Hue-brygga",
@@ -208,13 +212,18 @@
     "saving": "Sparar…",
     "language": "Språk",
     "languageSystem": "System",
-    "languageHint": "\"System\" följer din enhet. Översättningar andra än engelska är maskinellt genererade — korrigeringar är välkomna på issuetrackern.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Textriktning",
     "directionAuto": "Följ språket",
     "directionLtr": "Vänster till höger",
     "directionRtl": "Höger till vänster",
     "directionHint": "Följer normalt språket — endast arabiska är höger till vänster. Att tvinga det är för att kontrollera att den speglande layouten är korrekt utan att behöva läsa det språk det tillhör.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 kolumner",
     "columnsHint": "Hur många lampkort som får plats i en rad. Mycket små telefoner behåller en kolumn.",
     "columnsAuto": "Auto (efter skärmbredd)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",

@@ -1,6 +1,10 @@
 {
   "app": {
-    "name": "HueMux"
+    "name": "HueMux",
+    "loading": "Loading…"
+  },
+  "header": {
+    "logout": "Log out"
   },
   "nav": {
     "lights": "Leuchten",
@@ -13,8 +17,8 @@
     "titleSystem": "Design: System (klicken zum Ändern)",
     "titleLight": "Design: Hell (klicken zum Ändern)",
     "titleDark": "Design: Dunkel (klicken zum Ändern)",
-    "titleEffectsOn": "Visuelle Effekte: An — klicken für das einfachere, schnellere Aussehen",
-    "titleEffectsOff": "Visuelle Effekte: Aus — klicken um Farbverläufe und Schatten zurückzubringen"
+    "titleEffectsOn": "Visual effects: on — click to turn off",
+    "titleEffectsOff": "Visual effects: off — click to turn on"
   },
   "pairing": {
     "heading": "Mit Ihrer Hue Bridge verbinden",
@@ -208,13 +212,18 @@
     "saving": "Wird gespeichert…",
     "language": "Sprache",
     "languageSystem": "System",
-    "languageHint": "System folgt Ihrem Gerät. Übersetzungen außer Englisch werden maschinell generiert — Korrektionen sind im Issue-Tracker willkommen.",
+    "languageHint": "\"System\" follows your device.",
     "direction": "Textrichtung",
     "directionAuto": "Der Sprache folgen",
     "directionLtr": "Von links nach rechts",
     "directionRtl": "Von rechts nach links",
     "directionHint": "Folgt normalerweise der Sprache — nur Arabisch ist von rechts nach links. Das Erzwingen dient zur Überprüfung des gespiegelten Layouts ohne die Sprache lesen zu müssen.",
     "copied": "Copied.",
+    "allowedHosts": "Allowed hosts",
+    "useThisHost": "Use this host",
+    "allowedHostsHint": "Comma-separated hostnames that other devices on your network may use to reach this server.",
+    "allowedHostsPlaceholder": "lights.local, myhost.ts.net",
+    "portLabel": "Port",
     "reconnecting": "Reconnecting to new address…",
     "shareLabel": "Share control on local network",
     "shareUrls": "Reachable at:",
@@ -226,6 +235,10 @@
     "columnsFour": "4 Spalten",
     "columnsHint": "Wie viele Lampenkarten in eine Reihe passen. Sehr kleine Telefone behalten eine Spalte.",
     "columnsAuto": "Automatisch (nach Bildschirmbreite)"
+  },
+  "nodeEditor": {
+    "loadPlaceholder": "Load preset…",
+    "areaPlaceholder": "Entertainment area…"
   },
   "auth": {
     "heading": "Enter your access token",
